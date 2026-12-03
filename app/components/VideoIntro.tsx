@@ -46,7 +46,7 @@ export default function VideoIntro() {
     void main.play().catch(() => undefined);
     void ambient.play().catch(() => undefined);
     hasStartedRef.current = true;
-  }, [isMobileVideo]);
+  }, []);
 
   useEffect(() => {
     const main = mainRef.current;

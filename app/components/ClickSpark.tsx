@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback } from "react";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 interface Spark {
   id: number;
@@ -29,15 +30,7 @@ export default function ClickSpark({
   easing = "ease-out",
   extraScale = 1,
 }: ClickSparkProps) {
-  const [finePointer, setFinePointer] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine)");
-    const apply = () => setFinePointer(mq.matches);
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
+  const finePointer = useMediaQuery("(pointer: fine)", false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sparksRef = useRef<Spark[]>([]);
@@ -58,71 +51,72 @@ export default function ClickSpark({
     [easing]
   );
 
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  useEffect(() => {
+    if (!finePointer) return;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const draw = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-    const now = performance.now();
-    const { x, y } = mouseRef.current;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.beginPath();
-    ctx.arc(x, y, 12, 0, Math.PI * 2);
-    ctx.strokeStyle = isClickingRef.current ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+      const now = performance.now();
+      const { x, y } = mouseRef.current;
 
-    ctx.beginPath();
-    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    ctx.fill();
-
-    sparksRef.current = sparksRef.current.filter((spark) => {
-      const elapsed = now - spark.startTime;
-      if (elapsed >= duration) return false;
-
-      const progress = elapsed / duration;
-      const eased = easingFn(progress);
-
-      const dist = eased * sparkRadius * extraScale;
-      const sx = spark.x + dist * Math.cos(spark.angle);
-      const sy = spark.y + dist * Math.sin(spark.angle);
-      const alpha = 1 - eased;
-      const size = sparkSize * (1 - eased * 0.5);
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = sparkColor;
-      ctx.lineWidth = size * 0.15;
-      ctx.lineCap = "round";
-
-      const tailX = spark.x + (dist * 0.6) * Math.cos(spark.angle);
-      const tailY = spark.y + (dist * 0.6) * Math.sin(spark.angle);
       ctx.beginPath();
-      ctx.moveTo(tailX, tailY);
-      ctx.lineTo(sx, sy);
+      ctx.arc(x, y, 12, 0, Math.PI * 2);
+      ctx.strokeStyle = isClickingRef.current ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(sx, sy, size * 0.12, 0, Math.PI * 2);
-      ctx.fillStyle = sparkColor;
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.fill();
 
-      ctx.restore();
-      return true;
-    });
+      sparksRef.current = sparksRef.current.filter((spark) => {
+        const elapsed = now - spark.startTime;
+        if (elapsed >= duration) return false;
 
-    rafRef.current = requestAnimationFrame(draw);
-  }, [sparkColor, sparkSize, sparkRadius, duration, easingFn, extraScale]);
+        const progress = elapsed / duration;
+        const eased = easingFn(progress);
 
-  useEffect(() => {
-    if (!finePointer) return;
+        const dist = eased * sparkRadius * extraScale;
+        const sx = spark.x + dist * Math.cos(spark.angle);
+        const sy = spark.y + dist * Math.sin(spark.angle);
+        const alpha = 1 - eased;
+        const size = sparkSize * (1 - eased * 0.5);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = sparkColor;
+        ctx.lineWidth = size * 0.15;
+        ctx.lineCap = "round";
+
+        const tailX = spark.x + (dist * 0.6) * Math.cos(spark.angle);
+        const tailY = spark.y + (dist * 0.6) * Math.sin(spark.angle);
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, size * 0.12, 0, Math.PI * 2);
+        ctx.fillStyle = sparkColor;
+        ctx.fill();
+
+        ctx.restore();
+        return true;
+      });
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
     rafRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [draw, finePointer]);
+  }, [sparkColor, sparkSize, sparkRadius, duration, easingFn, extraScale, finePointer]);
 
   useEffect(() => {
     if (!finePointer) return;

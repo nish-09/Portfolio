@@ -1,45 +1,68 @@
-/* eslint-disable react/no-unknown-property */
 'use client';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from 'react';
-import { Canvas, extend, useFrame } from '@react-three/fiber';
+import { Canvas, extend, useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
-import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
+import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint, type RapierRigidBody, type RigidBodyProps } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import * as THREE from 'three';
+import { useMediaQuery } from '@/lib/use-media-query';
 
 import './Lanyard.css';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
-declare module 'react' {
-  namespace JSX {
-    interface IntrinsicElements {
-      meshLineGeometry: Record<string, unknown>;
-      meshLineMaterial: Record<string, unknown>;
-    }
+declare module '@react-three/fiber' {
+  interface ThreeElements {
+    meshLineGeometry: Record<string, unknown>;
+    meshLineMaterial: Record<string, unknown>;
   }
 }
 
+type LanyardRigidBody = RapierRigidBody & { lerped?: THREE.Vector3 };
+type GLTFCardResult = {
+  nodes: {
+    card: THREE.Mesh;
+    clip: THREE.Mesh;
+    clamp: THREE.Mesh;
+  };
+  materials: {
+    metal: THREE.Material;
+  };
+};
+
 function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
-  const band = useRef<any>(null),
-    fixed = useRef<any>(null),
-    j1 = useRef<any>(null),
-    j2 = useRef<any>(null),
-    j3 = useRef<any>(null),
-    card = useRef<any>(null);
+  const band = useRef<THREE.Mesh>(null);
+  const fixed = useRef<LanyardRigidBody>(null);
+  const j1 = useRef<LanyardRigidBody>(null);
+  const j2 = useRef<LanyardRigidBody>(null);
+  const j3 = useRef<LanyardRigidBody>(null);
+  const card = useRef<LanyardRigidBody>(null);
 
   const vec = new THREE.Vector3(),
     ang = new THREE.Vector3(),
     rot = new THREE.Vector3(),
     dir = new THREE.Vector3();
 
-  const segmentProps: any = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 4, linearDamping: 4 };
+  const segmentProps: RigidBodyProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 4, linearDamping: 4 };
 
-  const { nodes, materials } = useGLTF('/assets/lanyard/card.glb') as any;
-  const [cardMap, bandSource] = useTexture([
+  const { nodes, materials } = useGLTF('/assets/lanyard/card.glb') as unknown as GLTFCardResult;
+  const [rawCardMap, bandSource] = useTexture([
     '/assets/images/mypic.png',
     '/assets/lanyard/lanyard.png',
   ]);
+
+  const cardMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+
+  const cardMap = useMemo(() => {
+    const t = rawCardMap.clone();
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.flipY = false;
+    t.center.set(0.5, 0.5);
+    t.rotation = 0;
+    t.needsUpdate = true;
+    return t;
+  }, [rawCardMap]);
 
   const bandTexture = useMemo(() => {
     const t = bandSource.clone();
@@ -53,17 +76,13 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
   }, [bandSource]);
   useLayoutEffect(() => {
     const geo = nodes?.card?.geometry as THREE.BufferGeometry | undefined;
-    const img = cardMap.image as HTMLImageElement | undefined;
-    if (!geo || !img) return;
+    const mat = cardMatRef.current;
+    const tex = mat?.map;
+    const img = tex?.image as HTMLImageElement | undefined;
+    if (!geo || !tex || !img) return;
   
     const applyCardTexture = () => {
       if (!img.naturalWidth) return;
-
-      cardMap.wrapS = cardMap.wrapT = THREE.ClampToEdgeWrapping;
-      cardMap.colorSpace = THREE.SRGBColorSpace;
-      cardMap.flipY = false;
-      cardMap.center.set(0.5, 0.5);
-      cardMap.rotation = 0;
 
       geo.computeBoundingBox();
       const box = geo.boundingBox;
@@ -82,17 +101,13 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
       const scaleX = (cardAspect / imageAspect) * 0.8;
 
       if (imageAspect > surfaceAspect) {
-        cardMap.repeat.set(scaleX, 1);
-        cardMap.offset.set((1 - scaleX) / 2, 0);
+        tex.repeat.set(scaleX, 1);
+        tex.offset.set((1 - scaleX) / 2, 0);
       } else {
-        cardMap.repeat.set(1, imageAspect / cardAspect);
-        cardMap.offset.set(0, (1 - cardMap.repeat.y) / 2);
+        tex.repeat.set(1, imageAspect / cardAspect);
+        tex.offset.set(0, (1 - tex.repeat.y) / 2);
       }
-      cardMap.flipY = false;
-      cardMap.center.set(0.5, 0.5);
-      cardMap.rotation = 0;
-    
-      cardMap.needsUpdate = true;
+      tex.needsUpdate = true;
     };
   
     if (!img.complete || !img.naturalWidth) {
@@ -104,18 +119,19 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
     applyCardTexture();
   }, [nodes, cardMap]);
 
-  const [curve] = useState(
-    () =>
-      new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
-  );
+  const curve = useMemo(() => {
+    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
+    c.curveType = 'chordal';
+    return c;
+  }, []);
 
   const [dragged, drag] = useState<THREE.Vector3 | false>(false);
   const [hovered, hover] = useState(false);
 
-  useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
-  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
-  useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
-  useSphericalJoint(j3, card, [
+  useRopeJoint(fixed as React.RefObject<RapierRigidBody>, j1 as React.RefObject<RapierRigidBody>, [[0, 0, 0], [0, 0, 0], 1]);
+  useRopeJoint(j1 as React.RefObject<RapierRigidBody>, j2 as React.RefObject<RapierRigidBody>, [[0, 0, 0], [0, 0, 0], 1]);
+  useRopeJoint(j2 as React.RefObject<RapierRigidBody>, j3 as React.RefObject<RapierRigidBody>, [[0, 0, 0], [0, 0, 0], 1]);
+  useSphericalJoint(j3 as React.RefObject<RapierRigidBody>, card as React.RefObject<RapierRigidBody>, [
     [0, 0, 0],
     [0, 1.5, 0]
   ]);
@@ -141,30 +157,31 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
       });
     }
 
-    if (fixed.current) {
+    if (fixed.current && j1.current && j2.current && j3.current && card.current && band.current) {
       [j1, j2].forEach(ref => {
-        if (!ref.current.lerped) ref.current.lerped = new THREE.Vector3().copy(ref.current.translation());
-        const clampedDistance = Math.max(0.1, Math.min(1, ref.current.lerped.distanceTo(ref.current.translation())));
-        ref.current.lerped.lerp(
-          ref.current.translation(),
+        const body = ref.current;
+        if (!body) return;
+        if (!body.lerped) body.lerped = new THREE.Vector3().copy(body.translation());
+        const clampedDistance = Math.max(0.1, Math.min(1, body.lerped.distanceTo(body.translation())));
+        body.lerped.lerp(
+          body.translation(),
           delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))
         );
       });
 
       curve.points[0].copy(j3.current.translation());
-      curve.points[1].copy(j2.current.lerped);
-      curve.points[2].copy(j1.current.lerped);
+      curve.points[1].copy(j2.current.lerped ?? j2.current.translation());
+      curve.points[2].copy(j1.current.lerped ?? j1.current.translation());
       curve.points[3].copy(fixed.current.translation());
 
-      band.current.geometry.setPoints(curve.getPoints(isMobile ? 16 : 32));
+      (band.current.geometry as unknown as MeshLineGeometry).setPoints(curve.getPoints(isMobile ? 16 : 32));
 
       ang.copy(card.current.angvel());
-      rot.copy(card.current.rotation() as any);
+      const q = card.current.rotation();
+      rot.set(q.x, q.y, q.z);
       card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z }, true);
     }
   });
-
-  curve.curveType = 'chordal';
 
   return (
     <>
@@ -191,14 +208,20 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
             position={[0, -1.2, -0.05]}
             onPointerOver={() => hover(true)}
             onPointerOut={() => hover(false)}
-            onPointerUp={(e: any) => (e.target.releasePointerCapture(e.pointerId), drag(false))}
-            onPointerDown={(e: any) => (
-              e.target.setPointerCapture(e.pointerId),
-              drag(new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation())))
-            )}
+            onPointerUp={(e: ThreeEvent<PointerEvent>) => {
+              (e.target as HTMLElement)?.releasePointerCapture?.(e.pointerId);
+              drag(false);
+            }}
+            onPointerDown={(e: ThreeEvent<PointerEvent>) => {
+              (e.target as HTMLElement)?.setPointerCapture?.(e.pointerId);
+              if (card.current) {
+                drag(new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation())));
+              }
+            }}
           >
             <mesh geometry={nodes.card.geometry}>
               <meshPhysicalMaterial
+                ref={cardMatRef}
                 map={cardMap}
                 clearcoat={1}
                 roughness={0.35}
@@ -227,15 +250,8 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
   );
 }
 
-export default function Lanyard({ position = [0, 0, 20] as [number, number, number], gravity = [0, -40, 0] as [number, number, number], fov = 20, transparent = true }) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+export default function Lanyard({ position = [0, 0, 20] as [number, number, number], gravity = [0, -40, 0] as [number, number, number], fov = 20 }) {
+  const isMobile = useMediaQuery('(max-width: 767px)', false);
 
   return (
     <div className="lanyard-wrapper">

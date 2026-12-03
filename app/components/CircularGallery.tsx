@@ -1,13 +1,26 @@
 "use client";
 
-import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
+import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform, type OGLRenderingContext } from 'ogl';
 import { useEffect, useRef } from 'react';
 
 import './CircularGallery.css';
 
-function debounce(func: (...args: any[]) => void, wait: number) {
+interface ScreenSize {
+  width: number;
+  height: number;
+}
+
+interface ScrollState {
+  ease: number;
+  current: number;
+  target: number;
+  last: number;
+  position?: number;
+}
+
+function debounce<T extends (...args: unknown[]) => void>(func: T, wait: number) {
   let timeout: ReturnType<typeof setTimeout>;
-  return function (this: any, ...args: any[]) {
+  return function (this: unknown, ...args: Parameters<T>) {
     clearTimeout(timeout);
     timeout = setTimeout(() => func.apply(this, args), wait);
   };
@@ -17,16 +30,17 @@ function lerp(p1: number, p2: number, t: number) {
   return p1 + (p2 - p1) * t;
 }
 
-function autoBind(instance: any) {
-  const proto = Object.getPrototypeOf(instance);
+function autoBind(instance: object) {
+  const proto = Object.getPrototypeOf(instance) as Record<string, unknown>;
+  const obj = instance as Record<string, unknown>;
   Object.getOwnPropertyNames(proto).forEach(key => {
-    if (key !== 'constructor' && typeof instance[key] === 'function') {
-      instance[key] = instance[key].bind(instance);
+    if (key !== 'constructor' && typeof obj[key] === 'function') {
+      obj[key] = (obj[key] as (...args: unknown[]) => unknown).bind(instance);
     }
   });
 }
 
-function createTextTexture(gl: any, text: string, font = 'bold 30px monospace', color = 'black') {
+function createTextTexture(gl: OGLRenderingContext, text: string, font = 'bold 30px monospace', color = 'black') {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d')!;
   context.font = font;
@@ -47,8 +61,10 @@ function createTextTexture(gl: any, text: string, font = 'bold 30px monospace', 
 }
 
 class Title {
-  gl: any; plane: any; renderer: any; text: string; textColor: string; font: string; mesh: any;
-  constructor({ gl, plane, renderer, text, textColor = '#545050', font = '30px sans-serif' }: any) {
+  gl: OGLRenderingContext; plane: Mesh; renderer: Renderer; text: string; textColor: string; font: string; mesh!: Mesh;
+  constructor({ gl, plane, renderer, text, textColor = '#545050', font = '30px sans-serif' }: {
+    gl: OGLRenderingContext; plane: Mesh; renderer: Renderer; text: string; textColor?: string; font?: string;
+  }) {
     autoBind(this);
     this.gl = gl;
     this.plane = plane;
@@ -98,14 +114,18 @@ class Title {
 
 class Media {
   extra: number = 0;
-  geometry: any; gl: any; image: string; index: number; length: number;
-  renderer: any; scene: any; screen: any; text: string; viewport: any;
+  geometry: Plane; gl: OGLRenderingContext; image: string; index: number; length: number;
+  renderer: Renderer; scene: Transform; screen: ScreenSize; text: string; viewport: ScreenSize;
   bend: number; textColor: string; borderRadius: number; font: string;
-  program: any; plane: any; title: any; speed: number = 0;
+  program!: Program; plane!: Mesh; title!: Title; speed: number = 0;
   width: number = 0; widthTotal: number = 0; x: number = 0; padding: number = 0;
   scale: number = 0; isBefore: boolean = false; isAfter: boolean = false;
 
-  constructor({ geometry, gl, image, index, length, renderer, scene, screen, text, viewport, bend, textColor, borderRadius = 0, font }: any) {
+  constructor({ geometry, gl, image, index, length, renderer, scene, screen, text, viewport, bend, textColor, borderRadius = 0, font }: {
+    geometry: Plane; gl: OGLRenderingContext; image: string; index: number; length: number;
+    renderer: Renderer; scene: Transform; screen: ScreenSize; text: string; viewport: ScreenSize;
+    bend: number; textColor: string; borderRadius?: number; font: string;
+  }) {
     this.geometry = geometry; this.gl = gl; this.image = image; this.index = index;
     this.length = length; this.renderer = renderer; this.scene = scene;
     this.screen = screen; this.text = text; this.viewport = viewport;
@@ -197,7 +217,7 @@ class Media {
     });
   }
 
-  update(scroll: any, direction: string) {
+  update(scroll: ScrollState, direction: string) {
     this.plane.position.x = this.x - scroll.current - this.extra;
     const x = this.plane.position.x;
     const H = this.viewport.width / 2;
@@ -228,7 +248,7 @@ class Media {
     if (direction === 'left' && this.isAfter) { this.extra += this.widthTotal; this.isBefore = this.isAfter = false; }
   }
 
-  onResize({ screen, viewport }: any = {}) {
+  onResize({ screen, viewport }: { screen?: ScreenSize; viewport?: ScreenSize } = {}) {
     if (screen) this.screen = screen;
     if (viewport) {
       this.viewport = viewport;
@@ -248,22 +268,22 @@ class Media {
 }
 
 class App {
-  container: HTMLElement; scroll: any; scrollSpeed: number;
-  onCheckDebounce: any; renderer: any; gl: any; camera: any; scene: any;
-  screen: any; viewport: any; planeGeometry: any; medias: any[] = []; mediasImages: any[] = [];
+  container: HTMLElement; scroll: ScrollState; scrollSpeed: number;
+  onCheckDebounce: () => void; renderer!: Renderer; gl!: OGLRenderingContext; camera!: Camera; scene!: Transform;
+  screen!: ScreenSize; viewport!: ScreenSize; planeGeometry!: Plane; medias: Media[] = []; mediasImages: GalleryItem[] = [];
   raf: number = 0;
-  boundOnResize: any; boundOnWheel: any; boundOnTouchDown: any; boundOnTouchMove: any; boundOnTouchUp: any;
-  boundOnClick: any;
+  boundOnResize!: () => void; boundOnWheel!: (e: WheelEvent) => void; boundOnTouchDown!: (e: MouseEvent | TouchEvent) => void;
+  boundOnTouchMove!: (e: MouseEvent | TouchEvent) => void; boundOnTouchUp!: (e: MouseEvent | TouchEvent) => void;
   isDown: boolean = false; start: number = 0; startX: number = 0;
   lastInteraction: number = Date.now();
   autoScrollSpeed: number = 0.008;
   idleDelay: number = 2000;
   onItemClick: ((index: number) => void) | null = null;
 
-  constructor(container: HTMLElement, { items, bend, textColor = '#ffffff', borderRadius = 0, font = 'bold 30px Figtree', scrollSpeed = 2, scrollEase = 0.05, onItemClick = null }: any = {}) {
+  constructor(container: HTMLElement, { items, bend, textColor = '#ffffff', borderRadius = 0, font = 'bold 30px Figtree', scrollSpeed = 2, scrollEase = 0.05, onItemClick }: CircularGalleryProps = {}) {
     this.container = container;
     this.scrollSpeed = scrollSpeed;
-    this.onItemClick = onItemClick;
+    this.onItemClick = onItemClick ?? null;
     this.scroll = { ease: scrollEase, current: 0, target: 0, last: 0 };
     this.onCheckDebounce = debounce(this.onCheck.bind(this), 200);
     this.createRenderer(); this.createCamera(); this.createScene(); this.onResize();
@@ -281,15 +301,15 @@ class App {
   createScene() { this.scene = new Transform(); }
   createGeometry() { this.planeGeometry = new Plane(this.gl, { heightSegments: 50, widthSegments: 100 }); }
 
-  createMedias(items: any[], bend = 1, textColor: string, borderRadius: number, font: string) {
-    const defaultItems = [
+  createMedias(items: GalleryItem[] | undefined, bend = 1, textColor: string, borderRadius: number, font: string) {
+    const defaultItems: GalleryItem[] = [
       { image: `https://picsum.photos/seed/1/800/600?grayscale`, text: 'Bridge' },
       { image: `https://picsum.photos/seed/2/800/600?grayscale`, text: 'Desk Setup' },
       { image: `https://picsum.photos/seed/3/800/600?grayscale`, text: 'Waterfall' },
     ];
     const galleryItems = items && items.length ? items : defaultItems;
     this.mediasImages = galleryItems.concat(galleryItems);
-    this.medias = this.mediasImages.map((data: any, index: number) => new Media({
+    this.medias = this.mediasImages.map((data: GalleryItem, index: number) => new Media({
       geometry: this.planeGeometry, gl: this.gl, image: data.image, index,
       length: this.mediasImages.length, renderer: this.renderer, scene: this.scene,
       screen: this.screen, text: data.text, viewport: this.viewport,
@@ -297,28 +317,28 @@ class App {
     }));
   }
 
-  onTouchDown(e: any) {
+  onTouchDown(e: MouseEvent | TouchEvent) {
     this.isDown = true;
     this.lastInteraction = Date.now();
     this.scroll.position = this.scroll.current;
-    this.start = e.touches ? e.touches[0].clientX : e.clientX;
+    this.start = 'touches' in e ? e.touches[0].clientX : e.clientX;
     this.startX = this.start;
   }
-  onTouchMove(e: any) {
+  onTouchMove(e: MouseEvent | TouchEvent) {
     if (!this.isDown) return;
     if (e.cancelable) e.preventDefault();
     this.lastInteraction = Date.now();
-    const x = e.touches ? e.touches[0].clientX : e.clientX;
+    const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const distance = (this.start - x) * (this.scrollSpeed * 0.025);
-    this.scroll.target = this.scroll.position + distance;
+    this.scroll.target = (this.scroll.position ?? 0) + distance;
   }
-  onTouchUp(e: any) {
+  onTouchUp(e: MouseEvent | TouchEvent) {
     this.isDown = false;
     this.lastInteraction = Date.now();
-    const endX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+    const endX = 'changedTouches' in e ? e.changedTouches[0].clientX : e.clientX;
     const moved = Math.abs(endX - this.startX);
 
-    const isInside = this.container.contains(e.target);
+    const isInside = e.target instanceof Node && this.container.contains(e.target);
 
     if (isInside && moved < 8 && this.onItemClick && this.medias.length > 0) {
       const rect = this.container.getBoundingClientRect();
@@ -338,10 +358,10 @@ class App {
     }
     this.onCheck();
   }
-  onWheel(e: any) {
+  onWheel(e: WheelEvent) {
     if (e.cancelable) e.preventDefault();
     this.lastInteraction = Date.now();
-    const delta = e.deltaY || e.wheelDelta || e.detail;
+    const delta = e.deltaY;
     this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;
     this.onCheckDebounce();
   }
@@ -382,7 +402,6 @@ class App {
     this.boundOnTouchMove = this.onTouchMove.bind(this);
     this.boundOnTouchUp = this.onTouchUp.bind(this);
     window.addEventListener('resize', this.boundOnResize);
-    this.container.addEventListener('mousewheel', this.boundOnWheel, { passive: false });
     this.container.addEventListener('wheel', this.boundOnWheel, { passive: false });
     this.container.addEventListener('mousedown', this.boundOnTouchDown);
     this.container.addEventListener('mousemove', this.boundOnTouchMove, { passive: false });
@@ -395,7 +414,6 @@ class App {
     window.cancelAnimationFrame(this.raf);
     window.removeEventListener('resize', this.boundOnResize);
 
-    this.container.removeEventListener('mousewheel', this.boundOnWheel);
     this.container.removeEventListener('wheel', this.boundOnWheel);
     this.container.removeEventListener('mousedown', this.boundOnTouchDown);
     this.container.removeEventListener('mousemove', this.boundOnTouchMove);

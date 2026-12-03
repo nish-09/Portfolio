@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, useSpring, useMotionValue } from 'framer-motion';
+import { useMediaQuery } from '@/lib/use-media-query';
 
 export default function CustomCursor() {
   const [isHovering, setIsHovering] = useState(false);
@@ -15,17 +16,7 @@ export default function CustomCursor() {
   const trailX = useSpring(mouseX, springConfig);
   const trailY = useSpring(mouseY, springConfig);
 
-  const [mounted, setMounted] = useState(false);
-  const [finePointer, setFinePointer] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const mq = window.matchMedia('(pointer: fine)');
-    const apply = () => setFinePointer(mq.matches);
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, []);
+  const finePointer = useMediaQuery('(pointer: fine)', false);
 
   useEffect(() => {
     if (!finePointer) return;
@@ -73,7 +64,7 @@ export default function CustomCursor() {
     };
   }, [mouseX, mouseY, isVisible, finePointer]);
 
-  if (!mounted || !finePointer) return null;
+  if (!finePointer) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[9999]">

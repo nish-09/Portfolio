@@ -8,9 +8,13 @@ import {
   Clock,
   Color,
   InstancedMesh,
+  Material,
   MathUtils,
+  Mesh,
   MeshPhysicalMaterial,
+  type MeshPhysicalMaterialParameters,
   Object3D,
+  OrthographicCamera,
   PerspectiveCamera,
   Plane,
   PMREMGenerator,
@@ -23,7 +27,8 @@ import {
   Vector2,
   Vector3,
   WebGLRenderer,
-  WebGLRendererParameters
+  type WebGLRendererParameters,
+  type WebGLProgramParametersWithUniforms
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
@@ -45,9 +50,15 @@ interface SizeData {
   pixelRatio: number;
 }
 
+interface PostprocessingLike {
+  setSize: (w: number, h: number) => void;
+  render: () => void;
+  dispose: () => void;
+}
+
 class X {
   #config: XConfig;
-  #postprocessing: any;
+  #postprocessing: PostprocessingLike | undefined;
   #resizeObserver?: ResizeObserver;
   #intersectionObserver?: IntersectionObserver;
   #resizeTimer?: number;
@@ -190,8 +201,8 @@ class X {
       const fovRad = (this.camera.fov * Math.PI) / 180;
       this.size.wHeight = 2 * Math.tan(fovRad / 2) * this.camera.position.length();
       this.size.wWidth = this.size.wHeight * this.camera.aspect;
-    } else if ((this.camera as any).isOrthographicCamera) {
-      const cam = this.camera as any;
+    } else if (this.camera instanceof OrthographicCamera) {
+      const cam = this.camera;
       this.size.wHeight = cam.top - cam.bottom;
       this.size.wWidth = cam.right - cam.left;
     }
@@ -210,22 +221,30 @@ class X {
     this.size.pixelRatio = pr;
   }
 
-  get postprocessing() {
+  get postprocessing(): PostprocessingLike | undefined {
     return this.#postprocessing;
   }
-  set postprocessing(value: any) {
+  set postprocessing(value: PostprocessingLike) {
     this.#postprocessing = value;
     this.render = value.render.bind(value);
   }
 
   #onIntersection(entries: IntersectionObserverEntry[]) {
     this.#isAnimating = entries[0].isIntersecting;
-    this.#isAnimating ? this.#startAnimation() : this.#stopAnimation();
+    if (this.#isAnimating) {
+      this.#startAnimation();
+    } else {
+      this.#stopAnimation();
+    }
   }
 
   #onVisibilityChange() {
     if (this.#isAnimating) {
-      document.hidden ? this.#stopAnimation() : this.#startAnimation();
+      if (document.hidden) {
+        this.#stopAnimation();
+      } else {
+        this.#startAnimation();
+      }
     }
   }
 
@@ -258,15 +277,17 @@ class X {
 
   clear() {
     this.scene.traverse(obj => {
-      if ((obj as any).isMesh && typeof (obj as any).material === 'object' && (obj as any).material !== null) {
-        Object.keys((obj as any).material).forEach(key => {
-          const matProp = (obj as any).material[key];
-          if (matProp && typeof matProp === 'object' && typeof matProp.dispose === 'function') {
-            matProp.dispose();
-          }
+      if (obj instanceof Mesh) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat: Material) => {
+          Object.values(mat).forEach(val => {
+            if (val && typeof val === 'object' && 'dispose' in val && typeof (val as { dispose: unknown }).dispose === 'function') {
+              (val as { dispose: () => void }).dispose();
+            }
+          });
+          mat.dispose();
         });
-        (obj as any).material.dispose();
-        (obj as any).geometry.dispose();
+        obj.geometry.dispose();
       }
     });
     this.scene.clear();
@@ -427,16 +448,16 @@ class W {
 }
 
 class Y extends MeshPhysicalMaterial {
-  uniforms: { [key: string]: { value: any } } = {
+  uniforms: { [key: string]: { value: number } } = {
     thicknessDistortion: { value: 0.1 },
     thicknessAmbient: { value: 0 },
     thicknessAttenuation: { value: 0.1 },
     thicknessPower: { value: 2 },
     thicknessScale: { value: 10 }
   };
-  defines: { USE_UV: string; };
+  defines: { USE_UV: string };
 
-  constructor(params: any) {
+  constructor(params: MeshPhysicalMaterialParameters) {
     super(params);
     this.defines = { USE_UV: '' };
     this.onBeforeCompile = shader => {
@@ -479,7 +500,7 @@ class Y extends MeshPhysicalMaterial {
       if (this.onBeforeCompile2) this.onBeforeCompile2(shader);
     };
   }
-  onBeforeCompile2?: (shader: any) => void;
+  onBeforeCompile2?: (shader: WebGLProgramParametersWithUniforms) => void;
 }
 
 const XConfig = {
@@ -714,16 +735,16 @@ class Z extends InstancedMesh {
     this.add(this.light);
   }
 
-  setColors(colors: number[]) {
+  setColors(colors: Array<string | number>) {
     if (Array.isArray(colors) && colors.length > 1) {
-      const colorUtils = (function (colorsArr: number[]) {
-        let baseColors: number[] = colorsArr;
+      const colorUtils = (function (colorsArr: Array<string | number>) {
+        let baseColors: Array<string | number> = colorsArr;
         let colorObjects: Color[] = [];
         baseColors.forEach(col => {
           colorObjects.push(new Color(col));
         });
         return {
-          setColors: (cols: number[]) => {
+          setColors: (cols: Array<string | number>) => {
             baseColors = cols;
             colorObjects = [];
             baseColors.forEach(col => {
@@ -786,7 +807,12 @@ interface CreateBallpitReturn {
   dispose: () => void;
 }
 
-function createBallpit(canvas: HTMLCanvasElement, config: any = {}): CreateBallpitReturn {
+type BallpitConfig = Omit<Partial<typeof XConfig>, 'colors'> & {
+  colors?: Array<string | number>;
+  onTextUpdate?: (positionData: Float32Array, camera: PerspectiveCamera) => void;
+};
+
+function createBallpit(canvas: HTMLCanvasElement, config: BallpitConfig = {}): CreateBallpitReturn {
   const threeInstance = new X({
     canvas,
     size: 'parent',
@@ -806,12 +832,11 @@ function createBallpit(canvas: HTMLCanvasElement, config: any = {}): CreateBallp
 
   canvas.style.touchAction = 'none';
   canvas.style.userSelect = 'none';
-  (canvas.style as any).webkitUserSelect = 'none';
+  canvas.style.setProperty('-webkit-user-select', 'none');
 
-  let pointerData: any;
-  pointerData = createPointerData({
+  const pointerData: PointerData = createPointerData({
     domElement: canvas,
-    onMove(data: any) {
+    onMove(data: PointerData) {
       const activeData = data || pointerData;
       if (!activeData) return;
       raycaster.setFromCamera(activeData.nPosition, threeInstance.camera);
@@ -827,12 +852,12 @@ function createBallpit(canvas: HTMLCanvasElement, config: any = {}): CreateBallp
       spheres.config.controlSphere0 = false;
     }
   });
-  function initialize(cfg: any) {
+  function initialize(cfg: BallpitConfig) {
     if (spheres) {
       threeInstance.clear();
       threeInstance.scene.remove(spheres);
     }
-    spheres = new Z(threeInstance.renderer, cfg);
+    spheres = new Z(threeInstance.renderer, cfg as Partial<typeof XConfig>);
     threeInstance.scene.add(spheres);
   }
   threeInstance.onBeforeRender = deltaInfo => {
@@ -868,7 +893,14 @@ interface BallpitProps {
   followCursor?: boolean;
   texts?: string[];
   textColors?: string[];
-  [key: string]: any;
+  count?: number;
+  minSize?: number;
+  maxSize?: number;
+  size0?: number;
+  gravity?: number;
+  friction?: number;
+  wallBounce?: number;
+  colors?: Array<string | number>;
 }
 
 const Ballpit: React.FC<BallpitProps> = ({ className = '', followCursor = true, texts = [], ...props }) => {

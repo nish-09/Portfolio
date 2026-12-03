@@ -47,11 +47,11 @@ export default function SitePreloader({ children }: SitePreloaderProps) {
   useEffect(() => {
     const onLoad = () => setPageLoaded(true);
     if (document.readyState === 'complete') {
-      setPageLoaded(true);
-    } else {
-      window.addEventListener('load', onLoad);
-      return () => window.removeEventListener('load', onLoad);
+      const id = window.setTimeout(onLoad, 0);
+      return () => window.clearTimeout(id);
     }
+    window.addEventListener('load', onLoad);
+    return () => window.removeEventListener('load', onLoad);
   }, []);
 
   const tryFinish = useCallback(() => {

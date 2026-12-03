@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { SITE_CONFIG } from "@/config/site.config";
+import { AnimatedCounter } from "./shared/AnimatedCounter";
 import "./LeetCodeDossier.css";
 
 const LEETCODE_USERNAME = SITE_CONFIG.leetcodeUsername;
@@ -54,27 +55,6 @@ interface LeetCodeStats {
     lastContest: string | null;
     note?: string;
   };
-}
-
-function AnimatedCounter({ value }: { value: number }) {
-  const [display, setDisplay] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (!isInView) return;
-    const duration = 1200;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(eased * value));
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, [isInView, value]);
-
-  return <span ref={ref}>{display.toLocaleString()}</span>;
 }
 
 function formatRank(rank: number | null | undefined) {
@@ -369,7 +349,7 @@ export default function LeetCodeDossier() {
               {/* Central Text */}
               <div className="absolute flex flex-col items-center text-center">
                 <span className="text-3xl font-mono font-bold text-white leading-none">
-                  {loading ? "…" : <AnimatedCounter value={totalSolved} />}
+                  {loading ? "…" : <AnimatedCounter value={totalSolved} formatLocale />}
                 </span>
                 <span className="text-[10px] font-mono tracking-widest text-white/30 uppercase mt-1">
                   Solved / {loading ? "…" : totalProblems.toLocaleString()}

@@ -58,9 +58,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       syncTouchLerp: 0.11,
     });
 
-    setLenis(instance);
+    const rafId = requestAnimationFrame(() => setLenis(instance));
 
     return () => {
+      cancelAnimationFrame(rafId);
       instance.destroy();
       setLenis(null);
     };

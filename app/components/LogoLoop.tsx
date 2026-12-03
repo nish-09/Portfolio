@@ -11,7 +11,7 @@ const toCssLength = (value: number | string | undefined) =>
 const useResizeObserver = (
   callback: () => void,
   elements: React.RefObject<Element | null>[],
-  dependencies: any[]
+  dependencies: readonly unknown[]
 ) => {
   useEffect(() => {
     if (!window.ResizeObserver) {
@@ -34,7 +34,7 @@ const useResizeObserver = (
 const useImageLoader = (
   seqRef: React.RefObject<HTMLUListElement | null>,
   onLoad: () => void,
-  dependencies: any[]
+  dependencies: readonly unknown[]
 ) => {
   useEffect(() => {
     const images = seqRef.current?.querySelectorAll('img') ?? [];
