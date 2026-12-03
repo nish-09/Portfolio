@@ -11,6 +11,7 @@ type FormState = {
   company: string;
   subject: string;
   message: string;
+  website: string;
 };
 
 const emptyForm: FormState = {
@@ -19,6 +20,7 @@ const emptyForm: FormState = {
   company: "",
   subject: "",
   message: "",
+  website: "",
 };
 
 export default function EnquirySection() {
@@ -80,12 +82,33 @@ export default function EnquirySection() {
       </div>
 
       <form onSubmit={handleSubmit} className="enquiry-panel enquiry-form">
+        <div
+          aria-hidden="true"
+          className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+        >
+          <label htmlFor="enquiry-website">
+            Website
+            <input
+              id="enquiry-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.website}
+              onChange={updateField("website")}
+            />
+          </label>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="enquiry-label">
             Name <span className="text-white/30">*</span>
             <input
               type="text"
+              name="name"
               required
+              minLength={2}
+              maxLength={120}
               value={form.name}
               onChange={updateField("name")}
               className="enquiry-input"
@@ -96,7 +119,9 @@ export default function EnquirySection() {
             Email <span className="text-white/30">*</span>
             <input
               type="email"
+              name="email"
               required
+              maxLength={254}
               value={form.email}
               onChange={updateField("email")}
               className="enquiry-input"
@@ -109,6 +134,8 @@ export default function EnquirySection() {
           Company / Organization
           <input
             type="text"
+            name="company"
+            maxLength={120}
             value={form.company}
             onChange={updateField("company")}
             className="enquiry-input"
@@ -120,7 +147,10 @@ export default function EnquirySection() {
           Subject <span className="text-white/30">*</span>
           <input
             type="text"
+            name="subject"
             required
+            minLength={2}
+            maxLength={200}
             value={form.subject}
             onChange={updateField("subject")}
             className="enquiry-input"
@@ -131,7 +161,10 @@ export default function EnquirySection() {
         <label className="enquiry-label">
           Message <span className="text-white/30">*</span>
           <textarea
+            name="message"
             required
+            minLength={10}
+            maxLength={4000}
             rows={5}
             value={form.message}
             onChange={updateField("message")}
