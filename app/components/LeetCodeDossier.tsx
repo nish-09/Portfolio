@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
+import { SITE_CONFIG } from "@/config/site.config";
 import "./LeetCodeDossier.css";
 
-const LEETCODE_USERNAME = "Nish_Parikh";
+const LEETCODE_USERNAME = SITE_CONFIG.leetcodeUsername;
 const LEETCODE_PROFILE_URL = `https://leetcode.com/u/${LEETCODE_USERNAME}/`;
 
 interface MonthWeekLabel {
@@ -77,7 +78,7 @@ function AnimatedCounter({ value }: { value: number }) {
 }
 
 function formatRank(rank: number | null | undefined) {
-  if (rank == null || rank <= 0) return "â€”";
+  if (rank == null || rank <= 0) return "—";
   return `#${rank.toLocaleString()}`;
 }
 
@@ -306,7 +307,7 @@ export default function LeetCodeDossier() {
               viewport={{ once: true }}
               className="text-[10px] font-mono text-amber-500/70 mt-2 uppercase tracking-widest"
             >
-              Live Â· @{stats.username}
+              Live · @{stats.username}
             </motion.p>
           )}
           {fetchError && (
@@ -368,10 +369,10 @@ export default function LeetCodeDossier() {
               {/* Central Text */}
               <div className="absolute flex flex-col items-center text-center">
                 <span className="text-3xl font-mono font-bold text-white leading-none">
-                  {loading ? "â€¦" : <AnimatedCounter value={totalSolved} />}
+                  {loading ? "…" : <AnimatedCounter value={totalSolved} />}
                 </span>
                 <span className="text-[10px] font-mono tracking-widest text-white/30 uppercase mt-1">
-                  Solved / {loading ? "â€¦" : totalProblems.toLocaleString()}
+                  Solved / {loading ? "…" : totalProblems.toLocaleString()}
                 </span>
               </div>
             </div>
@@ -383,8 +384,8 @@ export default function LeetCodeDossier() {
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-green-400 font-bold">Easy</span>
                   <span className="text-white/60">
-                    {loading ? "â€¦" : easySolved}{" "}
-                    <span className="text-white/20">/ {loading ? "â€¦" : easyTotal.toLocaleString()}</span>
+                    {loading ? "…" : easySolved}{" "}
+                    <span className="text-white/20">/ {loading ? "…" : easyTotal.toLocaleString()}</span>
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -400,8 +401,8 @@ export default function LeetCodeDossier() {
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-amber-400 font-bold">Medium</span>
                   <span className="text-white/60">
-                    {loading ? "â€¦" : mediumSolved}{" "}
-                    <span className="text-white/20">/ {loading ? "â€¦" : mediumTotal.toLocaleString()}</span>
+                    {loading ? "…" : mediumSolved}{" "}
+                    <span className="text-white/20">/ {loading ? "…" : mediumTotal.toLocaleString()}</span>
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -417,8 +418,8 @@ export default function LeetCodeDossier() {
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-rose-400 font-bold">Hard</span>
                   <span className="text-white/60">
-                    {loading ? "â€¦" : hardSolved}{" "}
-                    <span className="text-white/20">/ {loading ? "â€¦" : hardTotal.toLocaleString()}</span>
+                    {loading ? "…" : hardSolved}{" "}
+                    <span className="text-white/20">/ {loading ? "…" : hardTotal.toLocaleString()}</span>
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -459,7 +460,7 @@ export default function LeetCodeDossier() {
                 <div className="absolute w-2 h-2 rounded-full bg-amber-500 blur-sm top-4" />
               </div>
               <span className="text-xl font-mono font-extrabold text-amber-400 uppercase tracking-widest">
-                {contestRating != null ? `${contestRating}` : "â€”"}
+                {contestRating != null ? `${contestRating}` : "—"}
               </span>
               <span className="text-[10px] font-mono text-white/40 tracking-wider mt-0.5">
                 {contestRating != null
@@ -474,37 +475,37 @@ export default function LeetCodeDossier() {
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Contest Rating</span>
                 <span className="text-base font-mono font-bold text-white">
-                  {loading ? "â€¦" : contestRating != null ? contestRating.toLocaleString() : "â€”"}
+                  {loading ? "…" : contestRating != null ? contestRating.toLocaleString() : "—"}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Global Rank</span>
                 <span className="text-base font-mono font-bold text-amber-400">
-                  {loading ? "â€¦" : formatRank(contestRank)}
+                  {loading ? "…" : formatRank(contestRank)}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Reputation</span>
                 <span className="text-base font-mono font-bold text-white">
-                  {loading ? "â€¦" : (stats?.reputation ?? 0).toLocaleString()}
+                  {loading ? "…" : (stats?.reputation ?? 0).toLocaleString()}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Total Attempts</span>
                 <span className="text-base font-mono font-bold text-white">
-                  {loading ? "â€¦" : totalAttempts}
+                  {loading ? "…" : totalAttempts}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Acceptance Rate</span>
                 <span className="text-base font-mono font-bold text-amber-400">
-                  {loading ? "â€¦" : `${acceptanceRate}%`}
+                  {loading ? "…" : `${acceptanceRate}%`}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5">
                 <span className="text-xs font-mono text-white/55">Contests Attended</span>
                 <span className="text-base font-mono font-bold text-white">
-                  {loading ? "â€¦" : contestsAttended}
+                  {loading ? "…" : contestsAttended}
                 </span>
               </div>
               {stats?.contest.lastContest && (
@@ -562,7 +563,7 @@ export default function LeetCodeDossier() {
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-bold truncate mb-1">{sol.title}</div>
                       <div className="text-[10px] text-white/40 truncate">
-                        {sol.topics} Â· {sol.lang}
+                        {sol.topics} · {sol.lang}
                       </div>
                     </div>
                     <span
@@ -622,7 +623,7 @@ export default function LeetCodeDossier() {
                     {selectedSolution.title}
                   </span>
                   <span className="text-[10px] font-mono text-white/40">
-                    {selectedSolution.lang} Â· {selectedSolution.status}
+                    {selectedSolution.lang} · {selectedSolution.status}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -649,7 +650,7 @@ export default function LeetCodeDossier() {
                     className="text-white/40 hover:text-white font-mono text-xs"
                     aria-label="Close detail"
                   >
-                    âœ•
+                    ✕
                   </button>
                 </div>
               </div>

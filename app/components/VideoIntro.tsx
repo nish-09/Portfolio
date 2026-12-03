@@ -10,6 +10,7 @@ import { gsap } from 'gsap';
 import CinematicLayer from './CinematicLayer';
 import { useSiteReady } from './SitePreloader';
 import { useLenis, scrollToSection } from './SmoothScroll';
+import { SITE_CONFIG } from '@/config/site.config';
 import styles from './VideoIntro.module.css';
 
 const DESKTOP_VIDEO_SRC = '/videos/talking-head.mp4';
@@ -256,15 +257,16 @@ export default function VideoIntro() {
       <CinematicLayer />
 
       <div className={styles.content}>
-        <p className={styles.tagline}>Full Stack Developer &nbsp;·&nbsp; Creative Engineer</p>
-        <h1 className={styles.nameBlock} aria-label="Nishit Parikh">
-          <span className={styles.firstName}>Nishit</span>
-          <span className={styles.lastName}>Parikh</span>
+        <p className={styles.tagline}>{SITE_CONFIG.hero.tagline}</p>
+        <h1 className={styles.nameBlock} aria-label={SITE_CONFIG.name}>
+          <span className={styles.firstName}>{SITE_CONFIG.firstName}</span>
+          <span className={styles.lastName}>{SITE_CONFIG.lastName}</span>
         </h1>
         <div className={styles.divider} aria-hidden="true" />
         <p className={styles.role}>
-          Building immersive digital experiences<br />
-          with clean code &amp; cinematic craft.
+          {SITE_CONFIG.hero.roleLines[0]}
+          <br />
+          {SITE_CONFIG.hero.roleLines[1]}
         </p>
       </div>
 

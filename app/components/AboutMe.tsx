@@ -4,11 +4,12 @@ import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Lanyard from './Lanyard';
 import { StorySection } from './StorySection';
+import { SITE_CONFIG } from '@/config/site.config';
 import './AboutMe.css';
 
 // ─── Typewriter Component ──────────────────────────────────────────────────
 interface TypewriterProps {
-  paragraphs: string[];
+  paragraphs: readonly string[];
   speed?: number;
   delayBetweenParagraphs?: number;
   onComplete?: () => void;
@@ -25,13 +26,10 @@ function Typewriter({
   );
   const [currentParagraphIndex, setCurrentParagraphIndex] = useState(0);
   const [currentCharacterIndex, setCurrentCharacterIndex] = useState(0);
-  const [isDone, setIsDone] = useState(false);
+  const isDone = currentParagraphIndex >= paragraphs.length;
 
   useEffect(() => {
-    if (isDone) return;
-
-    if (currentParagraphIndex >= paragraphs.length) {
-      setIsDone(true);
+    if (isDone) {
       onComplete?.();
       return;
     }
@@ -47,13 +45,13 @@ function Typewriter({
         setCurrentCharacterIndex((prev) => prev + 1);
       }, speed);
       return () => clearTimeout(timer);
-    } else {
-      const timer = setTimeout(() => {
-        setCurrentParagraphIndex((prev) => prev + 1);
-        setCurrentCharacterIndex(0);
-      }, delayBetweenParagraphs);
-      return () => clearTimeout(timer);
     }
+
+    const timer = setTimeout(() => {
+      setCurrentParagraphIndex((prev) => prev + 1);
+      setCurrentCharacterIndex(0);
+    }, delayBetweenParagraphs);
+    return () => clearTimeout(timer);
   }, [currentParagraphIndex, currentCharacterIndex, paragraphs, speed, delayBetweenParagraphs, onComplete, isDone]);
 
   return (
@@ -74,13 +72,8 @@ function Typewriter({
   );
 }
 
-const PARAGRAPHS = [
-  "I’m a code-curious AI & Data Science student who turns caffeine + curiosity into clean, functional web apps.",
-  "I build with React, JavaScript, Tailwind, Node.js, and whatever else helps bring ideas to life.",
-  "Currently leveling up in full-stack dev + DSA, while shipping projects that don’t just work but feel right.",
-  "I like building things that look cool, run smooth, and actually solve problems.",
-  "Less talk, more build."
-];
+const PARAGRAPHS = SITE_CONFIG.about.paragraphs;
+const ABOUT_TAGS = SITE_CONFIG.about.tags;
 
 export default function AboutMe() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -135,15 +128,14 @@ export default function AboutMe() {
               )}
               
               <div className="pt-4 flex flex-wrap justify-center md:justify-start gap-2 sm:gap-3 md:gap-4">
-                <div className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-medium text-white/90">
-                  Artificial Intelligence
-                </div>
-                <div className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-medium text-white/90">
-                  Data Science
-                </div>
-                <div className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-medium text-white/90">
-                  Full-Stack Development
-                </div>
+                {ABOUT_TAGS.map((tag) => (
+                  <div
+                    key={tag}
+                    className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-medium text-white/90"
+                  >
+                    {tag}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

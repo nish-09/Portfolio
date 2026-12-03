@@ -1,4 +1,6 @@
-export const GITHUB_USERNAME = "nish-09";
+import { SITE_CONFIG } from "@/config/site.config";
+
+export const GITHUB_USERNAME = SITE_CONFIG.githubUsername;
 
 export const STATS_THEME =
   "transparent&title_color=ffffff&text_color=ffffff99&icon_color=a855f7&border_color=ffffff15&bg_color=000000";

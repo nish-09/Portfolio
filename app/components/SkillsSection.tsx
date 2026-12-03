@@ -8,7 +8,7 @@ import {
   SKILL_CATEGORIES,
   skillsForCategory,
   type SkillCategory,
-} from '@/lib/skills-data';
+} from '@/config/skills.config';
 
 const BALL_COLORS = [
   '#ff0080',

@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useState } from "react";
 import { FiSend } from "react-icons/fi";
+import { SITE_CONFIG } from "@/config/site.config";
 import "./EnquirySection.css";
 
 type FormState = {
@@ -68,14 +69,13 @@ export default function EnquirySection() {
     <div className="enquiry-wrap">
       <div className="enquiry-header">
         <p className="text-xs sm:text-sm font-mono tracking-[0.2em] text-white/30 uppercase mb-2">
-          Official enquiry
+          {SITE_CONFIG.contact.enquiryEyebrow}
         </p>
         <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-          Work with me
+          {SITE_CONFIG.contact.enquiryHeading}
         </h3>
         <p className="text-white/45 text-sm sm:text-base mt-2 max-w-lg mx-auto">
-          Send a message for collaborations, freelance work, or hiring — no account
-          required.
+          {SITE_CONFIG.contact.enquirySubtitle}
         </p>
       </div>
 

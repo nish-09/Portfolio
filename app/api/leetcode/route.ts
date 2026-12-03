@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { SITE_CONFIG } from "@/config/site.config";
 
-const LEETCODE_USERNAME = "Nish_Parikh";
+const LEETCODE_USERNAME = SITE_CONFIG.leetcodeUsername;
 const ALFA_BASE = "https://alfa-leetcode-api.onrender.com";
 
 type SolvedPayload = {

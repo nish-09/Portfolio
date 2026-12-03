@@ -5,22 +5,27 @@ import {
   SiGithub, SiWhatsapp, SiInstagram,
 } from "react-icons/si";
 import { FiMail, FiLinkedin, FiDownload } from "react-icons/fi";
+import type { ReactNode } from "react";
+import { SITE_CONFIG } from "@/config/site.config";
+import { SOCIAL_LINKS, type SocialPlatform } from "@/config/social.config";
 
-const RESUME_HREF = "/resume.pdf";
-const RESUME_FILENAME = "Nishit_Parikh_Resume.pdf";
+const RESUME_HREF = SITE_CONFIG.resumeHref;
+const RESUME_FILENAME = SITE_CONFIG.resumeFilename;
 
-const socialLinks = [
-  { node: <SiGithub />, title: "GitHub", href: "https://github.com/nish-09", ariaLabel: "Visit my GitHub" },
-  { node: <FiLinkedin />, title: "LinkedIn", href: "https://www.linkedin.com/in/nishit-parikh-390785329", ariaLabel: "Connect on LinkedIn" },
-  {
-    node: <SiWhatsapp />,
-    title: "WhatsApp",
-    href: "https://wa.me/917304019706",
-    ariaLabel: "Chat with me on WhatsApp"
-  },
-  { node: <SiInstagram />, title: "Instagram", href: "https://instagram.com/nishitparikh_", ariaLabel: "Follow on Instagram" },
-  { node: <FiMail />, title: "Email", href: "mailto: nishit.parikh9@gmail.com", ariaLabel: "Send me an email" },
-];
+const PLATFORM_ICONS: Record<SocialPlatform, ReactNode> = {
+  github: <SiGithub />,
+  linkedin: <FiLinkedin />,
+  whatsapp: <SiWhatsapp />,
+  instagram: <SiInstagram />,
+  email: <FiMail />,
+};
+
+const socialLinks = SOCIAL_LINKS.map((item) => ({
+  node: PLATFORM_ICONS[item.id],
+  title: item.title,
+  href: item.href,
+  ariaLabel: item.ariaLabel,
+}));
 
 const socialTicker = [...socialLinks, ...socialLinks];
 
@@ -30,14 +35,13 @@ export default function ConnectSection() {
 
       <div className="relative z-10 w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-6 text-center mb-10 sm:mb-16">
         <p className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase mb-3 sm:mb-4">
-          Let&rsquo;s build something
+          {SITE_CONFIG.contact.eyebrow}
         </p>
         <h2 className="text-[clamp(2.25rem,9vw,8rem)] md:text-8xl xl:text-9xl font-bold tracking-tighter text-white mb-4 sm:mb-6 leading-[1.05]">
-          Connect with Me
+          {SITE_CONFIG.contact.heading}
         </h2>
         <p className="text-white/50 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2">
-          I&rsquo;m always open to new ideas, collaborations, or a simple hello.
-          Reach out through any of the channels below.
+          {SITE_CONFIG.contact.subtitle}
         </p>
       </div>
 
