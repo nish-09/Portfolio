@@ -9,13 +9,16 @@ const RESUME_FILENAME = SITE_CONFIG.resumeFilename;
 
 export default function ConnectSection() {
   return (
-    <StorySection id="contact" className="relative w-full min-w-0 max-w-[100vw] py-16 sm:py-20 md:py-28 bg-transparent overflow-hidden pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.5rem,env(safe-area-inset-right,0px))] sm:px-4 md:px-0">
+    <StorySection id="contact" aria-labelledby="contact-heading" className="relative w-full min-w-0 max-w-[100vw] py-16 sm:py-20 md:py-28 bg-transparent overflow-hidden pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.5rem,env(safe-area-inset-right,0px))] sm:px-4 md:px-0">
 
       <div className="relative z-10 w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-6 text-center mb-10 sm:mb-16">
         <p className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase mb-3 sm:mb-4">
           {SITE_CONFIG.contact.eyebrow}
         </p>
-        <h2 className="text-[clamp(2.25rem,9vw,8rem)] md:text-8xl xl:text-9xl font-bold tracking-tighter text-white mb-4 sm:mb-6 leading-[1.05]">
+        <h2
+          id="contact-heading"
+          className="text-[clamp(2.25rem,9vw,8rem)] md:text-8xl xl:text-9xl font-bold tracking-tighter text-white mb-4 sm:mb-6 leading-[1.05]"
+        >
           {SITE_CONFIG.contact.heading}
         </h2>
         <p className="text-white/50 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2">

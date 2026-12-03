@@ -36,10 +36,14 @@ export default function SkillsSection() {
   return (
     <StorySection
       id="skills"
+      aria-labelledby="skills-heading"
       className="flex flex-col justify-center items-center py-12 sm:py-16 md:py-20 lg:py-24 overflow-hidden relative w-full min-w-0 px-3 sm:px-4"
     >
       <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 mb-6 sm:mb-8 md:mb-10 text-center z-10 pointer-events-none relative">
-        <h2 className="text-4xl sm:text-6xl md:text-8xl xl:text-9xl font-bold tracking-tighter text-white drop-shadow-md">
+        <h2
+          id="skills-heading"
+          className="text-4xl sm:text-6xl md:text-8xl xl:text-9xl font-bold tracking-tighter text-white drop-shadow-md"
+        >
           Skills
         </h2>
         <p className="text-white/60 mt-3 sm:mt-4 text-sm sm:text-base md:text-lg px-2">

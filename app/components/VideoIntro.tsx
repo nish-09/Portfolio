@@ -207,7 +207,12 @@ export default function VideoIntro() {
   }, [lenis]);
 
   return (
-    <section ref={sectionRef} id="video-intro" className={styles.section}>
+    <section
+      ref={sectionRef}
+      id="video-intro"
+      aria-labelledby="hero-heading"
+      className={styles.section}
+    >
       <div className={styles.mediaLayer} aria-hidden="true">
         {shouldLoadVideo ? (
           <>
@@ -250,7 +255,7 @@ export default function VideoIntro() {
 
       <div className={styles.content}>
         <p className={styles.tagline}>{SITE_CONFIG.hero.tagline}</p>
-        <h1 className={styles.nameBlock} aria-label={SITE_CONFIG.name}>
+        <h1 id="hero-heading" className={styles.nameBlock} aria-label={SITE_CONFIG.name}>
           <span className={styles.firstName}>{SITE_CONFIG.firstName}</span>
           <span className={styles.lastName}>{SITE_CONFIG.lastName}</span>
         </h1>

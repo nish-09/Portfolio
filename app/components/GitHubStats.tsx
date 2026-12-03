@@ -303,6 +303,7 @@ export default function GitHubStats() {
               Open Source Activity
             </motion.p>
             <motion.h2
+              id="stats-heading"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

@@ -106,13 +106,17 @@ export default function AboutMe() {
     <div ref={containerRef} className="w-full relative">
       <StorySection
         id="about"
+        aria-labelledby="about-heading"
         className="relative w-full min-w-0 max-w-[100vw] py-12 sm:py-16 md:py-20 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:px-6 md:px-12 lg:px-24 overflow-hidden bg-transparent"
       >
         <motion.div
           className="max-w-7xl w-full min-w-0 mx-auto flex flex-col md:flex-row items-center gap-8 sm:gap-10 md:gap-12 min-h-0 md:min-h-[600px]"
         >
           <div ref={textRef} className="w-full min-w-0 md:w-1/2 z-10 order-2 md:order-none">
-            <h2 className="text-4xl sm:text-5xl md:text-7xl xl:text-8xl font-bold text-white mb-4 sm:mb-6 tracking-tight text-center md:text-left">
+            <h2
+              id="about-heading"
+              className="text-4xl sm:text-5xl md:text-7xl xl:text-8xl font-bold text-white mb-4 sm:mb-6 tracking-tight text-center md:text-left"
+            >
               About <span className="text-purple-500">Me</span>
             </h2>
             

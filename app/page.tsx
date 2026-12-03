@@ -44,7 +44,7 @@ export default function Home() {
 
         <SkillsSection />
 
-        <StorySection id="stats" className={statsSectionClassName}>
+        <StorySection id="stats" aria-labelledby="stats-heading" className={statsSectionClassName}>
           <GitHubStats />
           <LeetCodeDossier />
           <Achievements />
