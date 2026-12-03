@@ -1,5 +1,6 @@
 import VideoIntro from "./components/VideoIntro";
 import Projects from "./components/Projects";
+import ResearchSection from "./components/ResearchSection";
 import SkillsSection from "./components/SkillsSection";
 import ConnectSection from "./components/ConnectSection";
 import AboutMe from "./components/AboutMe";
@@ -8,6 +9,7 @@ import GitHubStats from "./components/GitHubStats";
 import LeetCodeDossier from "./components/LeetCodeDossier";
 import Achievements from "./components/Achievements";
 import { StorySection } from "./components/StorySection";
+import { FEATURE_FLAGS } from "@/config/site.config";
 
 const statsSectionClassName =
   "relative w-full min-w-0 max-w-[100vw] py-12 sm:py-16 md:py-20 lg:py-24 px-[max(1rem,env(safe-area-inset-left,0px))] overflow-hidden bg-transparent";
@@ -37,6 +39,8 @@ export default function Home() {
         <AboutMe />
 
         <Projects />
+
+        {FEATURE_FLAGS.showResearch ? <ResearchSection /> : null}
 
         <SkillsSection />
 

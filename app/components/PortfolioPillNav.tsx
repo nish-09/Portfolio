@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import {
   FiBarChart2,
+  FiBookOpen,
   FiBriefcase,
   FiHome,
   FiMail,
@@ -11,11 +12,15 @@ import {
 } from "react-icons/fi";
 import { useLenis, scrollToSection } from "./SmoothScroll";
 import PillNav, { type PillNavItem } from "./PillNav";
+import { FEATURE_FLAGS } from "@/config/site.config";
 
 const NAV_ITEMS: PillNavItem[] = [
   { label: "Home", href: "#home", icon: <FiHome />, ariaLabel: "Home — top of page" },
   { label: "About", href: "#about", icon: <FiUser />, ariaLabel: "About" },
   { label: "Projects", href: "#projects", icon: <FiBriefcase />, ariaLabel: "Projects" },
+  ...(FEATURE_FLAGS.showResearch
+    ? [{ label: "Research", href: "#research", icon: <FiBookOpen />, ariaLabel: "Research" }]
+    : []),
   { label: "Skills", href: "#skills", icon: <FiZap />, ariaLabel: "Skills" },
   { label: "Stats", href: "#stats", icon: <FiBarChart2 />, ariaLabel: "Stats & Achievements" },
   { label: "Contact", href: "#contact", icon: <FiMail />, ariaLabel: "Contact" },
