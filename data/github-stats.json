@@ -1,0 +1,76 @@
+{
+  "username": "nish-09",
+  "fetchedAt": "2026-12-03T09:05:00.000Z",
+  "publicRepos": 31,
+  "totalStars": 1,
+  "totalForks": 1,
+  "topRepos": [
+    {
+      "id": 1015,
+      "name": "CoverMe",
+      "description": null,
+      "html_url": "https://github.com/nish-09/CoverMe",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "language": "CSS",
+      "updated_at": "2026-05-10T00:00:00Z",
+      "topics": []
+    },
+    {
+      "id": 1001,
+      "name": "Customer360",
+      "description": null,
+      "html_url": "https://github.com/nish-09/Customer360",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "Python",
+      "updated_at": "2026-11-24T00:00:00Z",
+      "topics": []
+    },
+    {
+      "id": 1002,
+      "name": "Liftr",
+      "description": null,
+      "html_url": "https://github.com/nish-09/Liftr",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "TypeScript",
+      "updated_at": "2026-11-24T00:00:00Z",
+      "topics": []
+    },
+    {
+      "id": 1004,
+      "name": "Hemratan-Apartment-Manager",
+      "description": null,
+      "html_url": "https://github.com/nish-09/Hemratan-Apartment-Manager",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "TypeScript",
+      "updated_at": "2026-11-02T00:00:00Z",
+      "topics": []
+    },
+    {
+      "id": 1005,
+      "name": "Six-Fingers",
+      "description": null,
+      "html_url": "https://github.com/nish-09/Six-Fingers",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "TypeScript",
+      "updated_at": "2026-10-19T00:00:00Z",
+      "topics": []
+    },
+    {
+      "id": 1011,
+      "name": "ARGMT",
+      "description": null,
+      "html_url": "https://github.com/nish-09/ARGMT",
+      "stargazers_count": 0,
+      "forks_count": 1,
+      "language": "Python",
+      "updated_at": "2026-06-24T00:00:00Z",
+      "topics": []
+    }
+  ],
+  "events": []
+}

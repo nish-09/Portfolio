@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from "@/config/site.config";
+import githubStatsSnapshot from "@/data/github-stats.json";
 
 export const GITHUB_USERNAME = SITE_CONFIG.githubUsername;
 
@@ -24,11 +25,14 @@ export interface GithubRepo {
   name: string;
   description: string | null;
   html_url: string;
+  homepage?: string | null;
   stargazers_count: number;
   forks_count: number;
   language: string | null;
   updated_at: string;
   topics: string[];
+  fork?: boolean;
+  size?: number;
 }
 
 export interface GithubEvent {
@@ -37,70 +41,16 @@ export interface GithubEvent {
   repo: { name: string };
 }
 
-let reposPromise: Promise<GithubRepo[]> | null = null;
-let eventsPromise: Promise<GithubEvent[]> | null = null;
-let assetsPromise: Promise<void> | null = null;
-const preloadedImages = new Set<string>();
-
-async function fetchRepos(): Promise<GithubRepo[]> {
-  const res = await fetch(
-    `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=stars&per_page=8&type=public`,
-  );
-  const data = await res.json();
-  if (!Array.isArray(data)) return [];
-  return data.slice(0, 6);
+export interface GithubStatsSnapshot {
+  username: string;
+  fetchedAt: string;
+  publicRepos: number;
+  totalStars: number;
+  totalForks: number;
+  topRepos: GithubRepo[];
+  events: GithubEvent[];
 }
 
-async function fetchEvents(): Promise<GithubEvent[]> {
-  const pages = [1, 2, 3];
-  const results = await Promise.all(
-    pages.map((p) =>
-      fetch(
-        `https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=30&page=${p}`,
-      ).then((r) => r.json()),
-    ),
-  );
-  return results.flat().filter((e: unknown) => e && typeof e === "object" && "type" in e) as GithubEvent[];
-}
-
-function preloadImage(url: string): Promise<void> {
-  if (preloadedImages.has(url)) return Promise.resolve();
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      preloadedImages.add(url);
-      resolve();
-    };
-    img.onerror = () => resolve();
-    img.src = url;
-  });
-}
-
-async function preloadAssets(): Promise<void> {
-  await preloadImage(GITHUB_STATS_URLS.avatar);
-  await preloadImage(GITHUB_STATS_URLS.snake);
-  if (!preloadedImages.has(GITHUB_STATS_URLS.snake)) {
-    await preloadImage(GITHUB_STATS_URLS.snakeFallback);
-  }
-}
-
-export function preloadGithubData(): Promise<void> {
-  if (!reposPromise) reposPromise = fetchRepos().catch(() => []);
-  if (!eventsPromise) eventsPromise = fetchEvents().catch(() => []);
-  if (!assetsPromise) assetsPromise = preloadAssets();
-  return Promise.all([reposPromise, eventsPromise, assetsPromise]).then(() => undefined);
-}
-
-export function getGithubRepos(): Promise<GithubRepo[]> {
-  if (!reposPromise) reposPromise = fetchRepos().catch(() => []);
-  return reposPromise;
-}
-
-export function getGithubEvents(): Promise<GithubEvent[]> {
-  if (!eventsPromise) eventsPromise = fetchEvents().catch(() => []);
-  return eventsPromise;
-}
-
-export function isGithubImagePreloaded(src: string): boolean {
-  return preloadedImages.has(src);
+export function getSnapshotGithubStats(): GithubStatsSnapshot {
+  return githubStatsSnapshot as GithubStatsSnapshot;
 }

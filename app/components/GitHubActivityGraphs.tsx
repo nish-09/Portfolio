@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useEffect, useState, useMemo } from "react";
+import { useRef, useMemo } from "react";
 import { motion, useInView } from "framer-motion";
-import { getGithubEvents, GITHUB_USERNAME, type GithubEvent } from "@/lib/github-data";
+import { getSnapshotGithubStats, GITHUB_USERNAME, type GithubEvent } from "@/lib/github-data";
 import "./GitHubStats.css";
+
+const INITIAL_EVENTS = getSnapshotGithubStats().events;
 
 interface MonthlyData {
   label: string;
@@ -538,15 +540,7 @@ function ContributionHeatmap({ heatmap }: { heatmap: Record<string, number> }) {
 
 // ─── Main Export ────────────────────────────────────────────────────────────────
 export default function GitHubActivityGraphs() {
-  const [events, setEvents] = useState<GithubEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getGithubEvents()
-      .then(setEvents)
-      .catch(() => setEvents([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const events = INITIAL_EVENTS;
 
   const { monthly, hourly, daily, breakdownArr, heatmapData } = useMemo(
     () => processEvents(events),
@@ -571,17 +565,8 @@ export default function GitHubActivityGraphs() {
     return streak;
   }, [events]);
 
-  if (loading) {
-    return (
-      <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="shimmer rounded-xl border border-white/8 bg-white/[0.02] h-40"
-          />
-        ))}
-      </div>
-    );
+  if (events.length === 0) {
+    return null;
   }
 
   return (

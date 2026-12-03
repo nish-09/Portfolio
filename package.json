@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sync:leetcode": "node scripts/sync-leetcode.mjs"
+    "sync:github": "node scripts/sync-github.mjs",
+    "sync:leetcode": "node scripts/sync-leetcode.mjs",
+    "sync:data": "node scripts/sync-github.mjs && node scripts/sync-leetcode.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

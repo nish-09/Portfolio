@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import {
   motion,
   useScroll,
@@ -13,20 +13,12 @@ import { GitHubIcon } from "./shared/Icons";
 import {
   GITHUB_STATS_URLS,
   GITHUB_USERNAME,
-  getGithubRepos,
-  isGithubImagePreloaded,
+  getSnapshotGithubStats,
   type GithubRepo,
 } from "@/lib/github-data";
 import "./GitHubStats.css";
 
-// ─── Card Skeleton ─────────────────────────────────────────────────────────────
-function CardSkeleton({ className = "" }: { className?: string }) {
-  return (
-    <div
-      className={`shimmer rounded-2xl border border-white/10 bg-white/5 ${className}`}
-    />
-  );
-}
+const INITIAL_GITHUB_STATS = getSnapshotGithubStats();
 
 // ─── Repo Card ─────────────────────────────────────────────────────────────────
 const LANG_COLORS: Record<string, string> = {
@@ -149,9 +141,7 @@ function SnakeStrip() {
   const fallbackSrc = GITHUB_STATS_URLS.snakeFallback;
 
   const [imgSrc, setImgSrc] = useState<string>(snakeSrc);
-  const [loaded, setLoaded] = useState(
-    () => isGithubImagePreloaded(snakeSrc) || isGithubImagePreloaded(fallbackSrc),
-  );
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   return (
@@ -292,15 +282,10 @@ export default function GitHubStats() {
   const sectionOpacity = useTransform(smoothProgress, [0.03, 0.18, 0.88, 0.97], [0, 1, 1, 0]);
   const sectionY = useTransform(smoothProgress, [0.03, 0.18, 0.88, 0.97], [50, 0, 0, -50]);
 
-  const [repos, setRepos] = useState<GithubRepo[]>([]);
-  const [reposLoading, setReposLoading] = useState(true);
-
-  useEffect(() => {
-    getGithubRepos()
-      .then(setRepos)
-      .catch(() => setRepos([]))
-      .finally(() => setReposLoading(false));
-  }, []);
+  const repos = INITIAL_GITHUB_STATS.topRepos;
+  const publicReposCount = INITIAL_GITHUB_STATS.publicRepos;
+  const totalStarsCount = INITIAL_GITHUB_STATS.totalStars;
+  const totalForksCount = INITIAL_GITHUB_STATS.totalForks;
 
   return (
     <div ref={containerRef} className="w-full">
@@ -343,9 +328,9 @@ export default function GitHubStats() {
             <ProfileSummary />
 
             <div className="grid grid-cols-3 gap-3 max-w-xl">
-              <StatPill label="Public Repos" value={repos.length > 0 ? repos.length : 0} delay={0.1} />
-              <StatPill label="Total Stars" value={repos.reduce((s, r) => s + r.stargazers_count, 0)} suffix="+" delay={0.18} />
-              <StatPill label="Forks" value={repos.reduce((s, r) => s + r.forks_count, 0)} delay={0.26} />
+              <StatPill label="Public Repos" value={publicReposCount} delay={0.1} />
+              <StatPill label="Total Stars" value={totalStarsCount} delay={0.18} />
+              <StatPill label="Forks" value={totalForksCount} delay={0.26} />
             </div>
 
             {/* Snake full-width */}
@@ -379,13 +364,7 @@ export default function GitHubStats() {
                 </a>
               </motion.div>
 
-              {reposLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <CardSkeleton key={i} className="h-44" />
-                  ))}
-                </div>
-              ) : repos.length > 0 ? (
+              {repos.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {repos.map((repo, i) => (
                     <RepoCard key={repo.id} repo={repo} index={i} />
@@ -393,7 +372,7 @@ export default function GitHubStats() {
                 </div>
               ) : (
                 <p className="text-white/30 text-sm font-mono text-center py-8">
-                  Could not load repositories.
+                  No repositories in build snapshot.
                 </p>
               )}
             </div>
