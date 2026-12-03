@@ -1,33 +1,11 @@
-import LogoLoop from "./LogoLoop";
 import EnquirySection from "./EnquirySection";
+import SocialLinksBar from "./SocialLinksBar";
 import { StorySection } from "./StorySection";
-import {
-  SiGithub, SiWhatsapp, SiInstagram,
-} from "react-icons/si";
-import { FiMail, FiLinkedin, FiDownload } from "react-icons/fi";
-import type { ReactNode } from "react";
+import { FiMail, FiDownload } from "react-icons/fi";
 import { SITE_CONFIG } from "@/config/site.config";
-import { SOCIAL_LINKS, type SocialPlatform } from "@/config/social.config";
 
 const RESUME_HREF = SITE_CONFIG.resumeHref;
 const RESUME_FILENAME = SITE_CONFIG.resumeFilename;
-
-const PLATFORM_ICONS: Record<SocialPlatform, ReactNode> = {
-  github: <SiGithub />,
-  linkedin: <FiLinkedin />,
-  whatsapp: <SiWhatsapp />,
-  instagram: <SiInstagram />,
-  email: <FiMail />,
-};
-
-const socialLinks = SOCIAL_LINKS.map((item) => ({
-  node: PLATFORM_ICONS[item.id],
-  title: item.title,
-  href: item.href,
-  ariaLabel: item.ariaLabel,
-}));
-
-const socialTicker = [...socialLinks, ...socialLinks];
 
 export default function ConnectSection() {
   return (
@@ -57,24 +35,13 @@ export default function ConnectSection() {
         <div
           className="w-full max-w-[min(42rem,calc(100vw-1.25rem))] mx-auto overflow-hidden rounded-xl sm:rounded-2xl border border-white/20 backdrop-blur-md h-14 sm:h-[70px]"
         >
-          <LogoLoop
-            logos={socialTicker}
-            speed={80}
-            direction="left"
-            logoHeight={46}
-            gap={52}
-            hoverSpeed={20}
-            scaleOnHover
-            fadeOut
-            fadeOutColor="transparent"
-            ariaLabel="Social media links"
-          />
+          <SocialLinksBar />
         </div>
       </div>
 
       <div className="relative z-10 mt-10 sm:mt-16 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 px-4 sm:px-6 w-full max-w-md sm:max-w-none mx-auto">
         <a
-          href="mailto: nishit.parikh9@gmail.com"
+          href={`mailto:${SITE_CONFIG.email}`}
           className="group inline-flex items-center justify-center gap-2 sm:gap-3 px-5 py-3 sm:px-8 sm:py-4 rounded-full border border-white/20 text-white/80 text-sm sm:text-base font-medium hover:bg-white/10 hover:border-white/40 hover:text-white transition-all duration-300 w-full sm:w-auto min-h-11 sm:min-h-0"
         >
           <FiMail className="text-lg sm:text-xl group-hover:rotate-12 transition-transform duration-300" />

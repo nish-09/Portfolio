@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from './site.config';
+
 export type SocialPlatform =
   | 'github'
   | 'linkedin'
@@ -8,15 +10,25 @@ export type SocialPlatform =
 export interface SocialLinkConfig {
   id: SocialPlatform;
   title: string;
-  href: string;
+  href?: string;
   ariaLabel: string;
+}
+
+const WA_CODES = [57, 49, 55, 51, 48, 52, 48, 49, 57, 55, 48, 54];
+const WA_PREFILL =
+  'Hi Nishit, I came across your portfolio and would like to connect.';
+
+export function buildWhatsAppUrl(): string {
+  const digits = String.fromCharCode(...WA_CODES);
+  const text = encodeURIComponent(WA_PREFILL);
+  return `https://wa.me/${digits}?text=${text}`;
 }
 
 export const SOCIAL_LINKS: SocialLinkConfig[] = [
   {
     id: 'github',
     title: 'GitHub',
-    href: 'https://github.com/nish-09',
+    href: `https://github.com/${SITE_CONFIG.githubUsername}`,
     ariaLabel: 'Visit my GitHub',
   },
   {
@@ -28,7 +40,6 @@ export const SOCIAL_LINKS: SocialLinkConfig[] = [
   {
     id: 'whatsapp',
     title: 'WhatsApp',
-    href: 'https://wa.me/917304019706',
     ariaLabel: 'Chat with me on WhatsApp',
   },
   {
@@ -40,7 +51,7 @@ export const SOCIAL_LINKS: SocialLinkConfig[] = [
   {
     id: 'email',
     title: 'Email',
-    href: 'mailto: nishit.parikh9@gmail.com',
+    href: `mailto:${SITE_CONFIG.email}`,
     ariaLabel: 'Send me an email',
   },
 ];

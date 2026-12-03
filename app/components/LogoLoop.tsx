@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
+import { usePrefersReducedMotion } from '@/lib/use-media-query';
 import './LogoLoop.css';
 
 const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, COPY_HEADROOM: 2 };
@@ -65,7 +66,8 @@ const useAnimationLoop = (
   seqHeight: number,
   isHovered: boolean,
   hoverSpeed: number | undefined,
-  isVertical: boolean
+  isVertical: boolean,
+  disabled: boolean
 ) => {
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
@@ -75,6 +77,11 @@ const useAnimationLoop = (
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    if (disabled) {
+      offsetRef.current = 0;
+      track.style.transform = 'translate3d(0, 0, 0)';
+      return;
+    }
     const seqSize = isVertical ? seqHeight : seqWidth;
 
     if (seqSize > 0) {
@@ -106,7 +113,7 @@ const useAnimationLoop = (
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       lastTsRef.current = null;
     };
-  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, trackRef]);
+  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, trackRef, disabled]);
 };
 
 export interface LogoItem {
@@ -120,6 +127,7 @@ export interface LogoItem {
   title?: string;
   href?: string;
   ariaLabel?: string;
+  onClick?: () => void;
 }
 
 export interface LogoLoopProps {
@@ -161,12 +169,14 @@ export const LogoLoop = memo(({
   const trackRef = useRef<HTMLDivElement>(null);
   const seqRef = useRef<HTMLUListElement>(null);
 
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [seqWidth, setSeqWidth] = useState(0);
   const [seqHeight, setSeqHeight] = useState(0);
   const [copyCount, setCopyCount] = useState(ANIMATION_CONFIG.MIN_COPIES);
   const [isHovered, setIsHovered] = useState(false);
 
   const isVertical = direction === 'up' || direction === 'down';
+  const effectiveCopyCount = prefersReducedMotion ? 1 : copyCount;
 
   const effectiveHoverSpeed = useMemo(() => {
     if (hoverSpeed !== undefined) return hoverSpeed;
@@ -206,7 +216,7 @@ export const LogoLoop = memo(({
 
   useResizeObserver(updateDimensions, [containerRef, seqRef], [logos, gap, logoHeight, isVertical]);
   useImageLoader(seqRef, updateDimensions, [logos, gap, logoHeight, isVertical]);
-  useAnimationLoop(trackRef, targetVelocity, seqWidth, seqHeight, isHovered, effectiveHoverSpeed, isVertical);
+  useAnimationLoop(trackRef, targetVelocity, seqWidth, seqHeight, isHovered, effectiveHoverSpeed, isVertical, prefersReducedMotion);
 
   const cssVars = useMemo(() => ({
     '--logoloop-gap': `${gap}px`,
@@ -222,34 +232,62 @@ export const LogoLoop = memo(({
     className,
   ].filter(Boolean).join(' ');
 
-  const renderLogoItem = useCallback((item: LogoItem, key: string) => {
+  const renderLogoItem = useCallback((item: LogoItem, key: string, isDuplicate: boolean) => {
     if (renderItem) {
       return <li className="logoloop__item" key={key} role="listitem">{renderItem(item, key)}</li>;
     }
     const isNode = 'node' in item && item.node !== undefined;
     const content = isNode ? (
-      <span className="logoloop__node" aria-hidden={!!item.href && !item.ariaLabel}>{item.node}</span>
+      <span className="logoloop__node" aria-hidden={!!(item.href || item.onClick) && !item.ariaLabel}>{item.node}</span>
     ) : (
       <img src={item.src} srcSet={item.srcSet} sizes={item.sizes}
         width={item.width} height={item.height} alt={item.alt ?? ''} title={item.title}
         loading="lazy" decoding="async" draggable={false} />
     );
     const itemAriaLabel = isNode ? (item.ariaLabel ?? item.title) : (item.alt ?? item.title);
-    const inner = item.href ? (
-      <a className="logoloop__link" href={item.href} aria-label={itemAriaLabel || 'logo link'}
-        target="_blank" rel="noreferrer noopener">{content}</a>
-    ) : content;
+    const tabIndex = isDuplicate ? -1 : undefined;
+    const ariaHidden = isDuplicate ? true : undefined;
+
+    let inner: React.ReactNode = content;
+    if (item.onClick) {
+      inner = (
+        <button
+          type="button"
+          className="logoloop__link bg-transparent border-0 p-0 cursor-pointer text-inherit"
+          aria-label={itemAriaLabel || 'social action'}
+          tabIndex={tabIndex}
+          aria-hidden={ariaHidden}
+          onClick={item.onClick}
+        >
+          {content}
+        </button>
+      );
+    } else if (item.href) {
+      inner = (
+        <a
+          className="logoloop__link"
+          href={item.href}
+          aria-label={itemAriaLabel || 'logo link'}
+          tabIndex={tabIndex}
+          aria-hidden={ariaHidden}
+          target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+          rel={item.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
+        >
+          {content}
+        </a>
+      );
+    }
     return <li className="logoloop__item" key={key} role="listitem">{inner}</li>;
   }, [renderItem]);
 
   const lists = useMemo(
-    () => Array.from({ length: copyCount }, (_, i) => (
+    () => Array.from({ length: effectiveCopyCount }, (_, i) => (
       <ul className="logoloop__list" key={`copy-${i}`} role="list" aria-hidden={i > 0}
         ref={i === 0 ? seqRef : undefined}>
-        {logos.map((item, idx) => renderLogoItem(item, `${i}-${idx}`))}
+        {logos.map((item, idx) => renderLogoItem(item, `${i}-${idx}`, i > 0))}
       </ul>
     )),
-    [copyCount, logos, renderLogoItem]
+    [effectiveCopyCount, logos, renderLogoItem]
   );
 
   const containerStyle = useMemo(() => ({
