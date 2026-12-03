@@ -1,0 +1,172 @@
+{
+  "username": "Nish_Parikh",
+  "name": "Nish_Parikh",
+  "totalSolved": 23,
+  "totalProblems": 4129,
+  "easy": {
+    "solved": 21,
+    "total": 978
+  },
+  "medium": {
+    "solved": 2,
+    "total": 2155
+  },
+  "hard": {
+    "solved": 0,
+    "total": 996
+  },
+  "ranking": 4336005,
+  "reputation": 0,
+  "submissions": {
+    "heatmap": {
+      "23-3": 6,
+      "24-5": 1,
+      "24-6": 2,
+      "24-0": 1,
+      "24-1": 1,
+      "24-2": 1,
+      "24-3": 1,
+      "25-4": 1,
+      "25-1": 1,
+      "25-2": 1
+    },
+    "weeks": 52,
+    "monthWeeks": [
+      {
+        "label": "Dec",
+        "week": 0
+      },
+      {
+        "label": "Jan",
+        "week": 3
+      },
+      {
+        "label": "Feb",
+        "week": 8
+      },
+      {
+        "label": "Mar",
+        "week": 12
+      },
+      {
+        "label": "Apr",
+        "week": 16
+      },
+      {
+        "label": "May",
+        "week": 21
+      },
+      {
+        "label": "Jun",
+        "week": 25
+      },
+      {
+        "label": "Jul",
+        "week": 29
+      },
+      {
+        "label": "Aug",
+        "week": 34
+      },
+      {
+        "label": "Sep",
+        "week": 38
+      },
+      {
+        "label": "Oct",
+        "week": 42
+      },
+      {
+        "label": "Nov",
+        "week": 47
+      },
+      {
+        "label": "Dec",
+        "week": 51
+      }
+    ],
+    "startYear": 2025,
+    "totalAttempts": 27,
+    "acceptedAttempts": 24,
+    "acceptanceRate": 89,
+    "totalSubmissionCount": 27
+  },
+  "recentSolutions": [
+    {
+      "title": "Reformat Department Table",
+      "titleSlug": "reformat-department-table",
+      "difficulty": "Easy",
+      "topics": "Database",
+      "lang": "mysql",
+      "status": "Accepted",
+      "submittedAt": "2026-06-09T16:06:54.000Z",
+      "problemUrl": "https://leetcode.com/problems/reformat-department-table/",
+      "excerpt": ""
+    },
+    {
+      "title": "Biggest Single Number",
+      "titleSlug": "biggest-single-number",
+      "difficulty": "Easy",
+      "topics": "Database",
+      "lang": "mysql",
+      "status": "Accepted",
+      "submittedAt": "2026-06-08T18:22:24.000Z",
+      "problemUrl": "https://leetcode.com/problems/biggest-single-number/",
+      "excerpt": ""
+    },
+    {
+      "title": "Swap Sex of Employees",
+      "titleSlug": "swap-sex-of-employees",
+      "difficulty": "Easy",
+      "topics": "Database",
+      "lang": "mysql",
+      "status": "Accepted",
+      "submittedAt": "2026-06-04T05:49:37.000Z",
+      "problemUrl": "https://leetcode.com/problems/swap-sex-of-employees/",
+      "excerpt": ""
+    },
+    {
+      "title": "Employee Bonus",
+      "titleSlug": "employee-bonus",
+      "difficulty": "Easy",
+      "topics": "Database",
+      "lang": "mysql",
+      "status": "Accepted",
+      "submittedAt": "2026-06-03T17:16:02.000Z",
+      "problemUrl": "https://leetcode.com/problems/employee-bonus/",
+      "excerpt": ""
+    },
+    {
+      "title": "Second Highest Salary",
+      "titleSlug": "second-highest-salary",
+      "difficulty": "Medium",
+      "topics": "Database",
+      "lang": "mysql",
+      "status": "Accepted",
+      "submittedAt": "2026-06-02T05:26:08.000Z",
+      "problemUrl": "https://leetcode.com/problems/second-highest-salary/",
+      "excerpt": ""
+    },
+    {
+      "title": "Customer Placing the Largest Number of Orders",
+      "titleSlug": "customer-placing-the-largest-number-of-orders",
+      "difficulty": "Easy",
+      "topics": "Database",
+      "lang": "mysql",
+      "status": "Accepted",
+      "submittedAt": "2026-06-01T03:51:37.000Z",
+      "problemUrl": "https://leetcode.com/problems/customer-placing-the-largest-number-of-orders/",
+      "excerpt": ""
+    }
+  ],
+  "contest": {
+    "rating": null,
+    "globalRanking": 4336005,
+    "topPercentage": null,
+    "attendedContestsCount": 0,
+    "badge": null,
+    "lastContest": null,
+    "note": "No contests yet — showing profile global rank"
+  },
+  "fetchedAt": "2026-12-03T09:02:45.928Z"
+}

@@ -3,59 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { SITE_CONFIG } from "@/config/site.config";
+import {
+  getSnapshotLeetCodeStats,
+  type LeetCodeStats,
+  type MonthWeekLabel,
+} from "@/lib/leetcode";
 import { AnimatedCounter } from "./shared/AnimatedCounter";
 import "./LeetCodeDossier.css";
 
 const LEETCODE_USERNAME = SITE_CONFIG.leetcodeUsername;
 const LEETCODE_PROFILE_URL = `https://leetcode.com/u/${LEETCODE_USERNAME}/`;
-
-interface MonthWeekLabel {
-  label: string;
-  week: number;
-}
-
-interface RecentSolution {
-  title: string;
-  titleSlug: string;
-  difficulty: string;
-  topics: string;
-  lang: string;
-  status: string;
-  submittedAt: string;
-  problemUrl: string;
-  excerpt: string;
-}
-
-interface LeetCodeStats {
-  username: string;
-  totalSolved: number;
-  totalProblems: number;
-  easy: { solved: number; total: number };
-  medium: { solved: number; total: number };
-  hard: { solved: number; total: number };
-  ranking: number;
-  reputation: number;
-  submissions: {
-    heatmap: Record<string, number>;
-    weeks: number;
-    monthWeeks: MonthWeekLabel[];
-    startYear: number;
-    totalAttempts: number;
-    acceptedAttempts: number;
-    acceptanceRate: number;
-    totalSubmissionCount: number;
-  };
-  recentSolutions: RecentSolution[];
-  contest: {
-    rating: number | null;
-    globalRanking: number | null;
-    topPercentage: number | null;
-    attendedContestsCount: number;
-    badge: string | null;
-    lastContest: string | null;
-    note?: string;
-  };
-}
+const INITIAL_LEETCODE_STATS = getSnapshotLeetCodeStats();
 
 function formatRank(rank: number | null | undefined) {
   if (rank == null || rank <= 0) return "—";
@@ -188,35 +146,34 @@ function SubmissionActivityTimeline({
 export default function LeetCodeDossier() {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [stats, setStats] = useState<LeetCodeStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [stats, setStats] = useState<LeetCodeStats>(INITIAL_LEETCODE_STATS);
+  const loading = false;
 
   useEffect(() => {
+    let active = true;
     fetch("/api/leetcode")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.error) throw new Error(data.error);
-        setStats(data);
-        setFetchError(null);
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: LeetCodeStats | null) => {
+        if (active && data && typeof data.totalSolved === "number") {
+          setStats(data);
+        }
       })
-      .catch((err: unknown) => {
-        setStats(null);
-        setFetchError(
-          err instanceof Error ? err.message : "Failed to load LeetCode stats.",
-        );
-      })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        // Keep build-time snapshot when offline or API unavailable.
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const totalSolved = stats?.totalSolved ?? 0;
-  const totalProblems = stats?.totalProblems ?? 1;
-  const easySolved = stats?.easy.solved ?? 0;
-  const easyTotal = stats?.easy.total ?? 1;
-  const mediumSolved = stats?.medium.solved ?? 0;
-  const mediumTotal = stats?.medium.total ?? 1;
-  const hardSolved = stats?.hard.solved ?? 0;
-  const hardTotal = stats?.hard.total ?? 1;
+  const totalSolved = stats.totalSolved;
+  const totalProblems = stats.totalProblems;
+  const easySolved = stats.easy.solved;
+  const easyTotal = stats.easy.total;
+  const mediumSolved = stats.medium.solved;
+  const mediumTotal = stats.medium.total;
+  const hardSolved = stats.hard.solved;
+  const hardTotal = stats.hard.total;
 
   const solvePercentage = totalProblems
     ? Math.round((totalSolved / totalProblems) * 100)
@@ -287,11 +244,8 @@ export default function LeetCodeDossier() {
               viewport={{ once: true }}
               className="text-[10px] font-mono text-amber-500/70 mt-2 uppercase tracking-widest"
             >
-              Live · @{stats.username}
+              @{stats.username}
             </motion.p>
-          )}
-          {fetchError && (
-            <p className="text-xs font-mono text-rose-400/80 mt-3">{fetchError}</p>
           )}
         </div>
 
