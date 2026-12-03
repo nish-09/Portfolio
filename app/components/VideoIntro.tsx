@@ -11,6 +11,7 @@ import CinematicLayer from './CinematicLayer';
 import { useSiteReady } from './SitePreloader';
 import { useLenis, scrollToSection } from './SmoothScroll';
 import { SITE_CONFIG } from '@/config/site.config';
+import { useMediaQuery, usePrefersReducedMotion } from '@/lib/use-media-query';
 import styles from './VideoIntro.module.css';
 
 const DESKTOP_VIDEO_SRC = '/videos/talking-head.mp4';
@@ -28,134 +29,121 @@ export default function VideoIntro() {
   const mainRef = useRef<HTMLVideoElement>(null);
   const hasLeftHeroRef = useRef(false);
   const hasStartedRef = useRef(false);
-  const [videoSrc, setVideoSrc] = useState(DESKTOP_VIDEO_SRC);
-  const isMobileVideo = videoSrc === MOBILE_VIDEO_SRC;
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const isMobileViewport = useMediaQuery(
+    '(max-width: 768px), (max-aspect-ratio: 9/16)',
+    false,
+  );
+  const videoSrc = isMobileViewport ? MOBILE_VIDEO_SRC : DESKTOP_VIDEO_SRC;
+  const [fallbackDesktop, setFallbackDesktop] = useState(false);
+  const activeVideoSrc = fallbackDesktop ? DESKTOP_VIDEO_SRC : videoSrc;
+  const isMobileVideo = activeVideoSrc === MOBILE_VIDEO_SRC;
 
   const siteReady = useSiteReady();
   const lenis = useLenis();
 
+  const shouldSkipAutoplay = useCallback(() => {
+    if (prefersReducedMotion) return true;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) return true;
+    return false;
+  }, [prefersReducedMotion]);
+
   const startVideos = useCallback(() => {
     const main = mainRef.current;
     const ambient = ambientRef.current;
-    if (!main || !ambient) return;
+    if (!main || !ambient || !shouldLoadVideo) return;
+    if (shouldSkipAutoplay()) return;
 
-    main.muted = false;
+    main.muted = isMobileVideo;
     main.volume = 1;
     main.currentTime = 0;
     ambient.currentTime = 0;
-    void main.play().catch(() => undefined);
+    void main.play().catch(() => {
+      // Browser autoplay policy may block unmuted desktop playback; retry muted.
+      main.muted = true;
+      void main.play().catch(() => undefined);
+    });
     void ambient.play().catch(() => undefined);
     hasStartedRef.current = true;
-  }, []);
+  }, [isMobileVideo, shouldLoadVideo, shouldSkipAutoplay]);
 
   useEffect(() => {
-    const main = mainRef.current;
-    const ambient = ambientRef.current;
-    if (!main || !ambient) return;
+    if (!siteReady || shouldLoadVideo) return;
+    if (shouldSkipAutoplay()) return;
 
-    main.pause();
-    ambient.pause();
-    main.currentTime = 0;
-    ambient.currentTime = 0;
-  }, []);
-
-  useEffect(() => {
-    const mq = window.matchMedia(
-      '(max-width: 768px), (max-aspect-ratio: 9/16)',
-    );
-    const pickSrc = () => (mq.matches ? MOBILE_VIDEO_SRC : DESKTOP_VIDEO_SRC);
-    const apply = () => setVideoSrc(pickSrc());
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, []);
-
-  useEffect(() => {
-    const main = mainRef.current;
-    const ambient = ambientRef.current;
-    if (!main || !ambient) return;
-    main.src = videoSrc;
-    ambient.src = videoSrc;
-    main.load();
-    ambient.load();
-    hasStartedRef.current = false;
-  }, [videoSrc]);
+    const triggerLoad = () => setShouldLoadVideo(true);
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(triggerLoad, { timeout: 600 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = globalThis.setTimeout(triggerLoad, 150);
+    return () => globalThis.clearTimeout(timer);
+  }, [siteReady, shouldLoadVideo, shouldSkipAutoplay]);
 
   const handleVideoError = useCallback(() => {
-    if (videoSrc !== DESKTOP_VIDEO_SRC) {
-      setVideoSrc(DESKTOP_VIDEO_SRC);
+    if (activeVideoSrc !== DESKTOP_VIDEO_SRC) {
+      setFallbackDesktop(true);
     }
-  }, [videoSrc]);
+  }, [activeVideoSrc]);
 
   useEffect(() => {
-    if (!siteReady) return;
+    if (!siteReady || !shouldLoadVideo) return;
     startVideos();
-  }, [siteReady, startVideos, videoSrc]);
+  }, [siteReady, shouldLoadVideo, startVideos, activeVideoSrc]);
 
   useEffect(() => {
-    if (!siteReady || !sectionRef.current) return;
-
-    gsap.set(
-      [
-        `.${styles.tagline}`,
-        `.${styles.firstName}`,
-        `.${styles.lastName}`,
-        `.${styles.divider}`,
-        `.${styles.role}`,
-        `.${styles.scrollIndicator}`,
-      ],
-      { opacity: 0 },
-    );
+    if (!siteReady || !sectionRef.current || prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.6, defaults: { ease: 'power4.out' } });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       tl
         .fromTo(
           `.${styles.tagline}`,
-          { opacity: 0, y: 22, letterSpacing: '0.55em' },
-          { opacity: 1, y: 0, letterSpacing: '0.3em', duration: 1.4 },
+          { y: 14 },
+          { opacity: 1, y: 0, duration: 0.7 },
         )
         .fromTo(
           `.${styles.firstName}`,
-          { opacity: 0, y: 72, skewY: 4 },
-          { opacity: 1, y: 0, skewY: 0, duration: 1.2 },
-          '-=0.8',
+          { y: 28 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          '-=0.5',
         )
         .fromTo(
           `.${styles.lastName}`,
-          { opacity: 0, y: 72, skewY: 4 },
-          { opacity: 1, y: 0, skewY: 0, duration: 1.2 },
-          '-=1.0',
+          { y: 28 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          '-=0.6',
         )
         .fromTo(
           `.${styles.divider}`,
-          { opacity: 0, scaleX: 0 },
+          { scaleX: 0 },
           {
             opacity: 1,
             scaleX: 1,
-            duration: 0.9,
-            ease: 'power3.out',
+            duration: 0.6,
             transformOrigin: 'left center',
           },
-          '-=0.65',
+          '-=0.45',
         )
         .fromTo(
           `.${styles.role}`,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' },
-          '-=0.55',
+          { y: 12 },
+          { opacity: 1, y: 0, duration: 0.65 },
+          '-=0.4',
         )
         .fromTo(
           `.${styles.scrollIndicator}`,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.85, ease: 'power2.out' },
-          '-=0.4',
+          { y: 8 },
+          { opacity: 1, y: 0, duration: 0.5 },
+          '-=0.3',
         );
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [siteReady]);
+  }, [siteReady, prefersReducedMotion]);
 
   useEffect(() => {
     const main = mainRef.current;
@@ -221,33 +209,37 @@ export default function VideoIntro() {
   return (
     <section ref={sectionRef} id="video-intro" className={styles.section}>
       <div className={styles.mediaLayer} aria-hidden="true">
-        <video
-          ref={ambientRef}
-          className={styles.ambientVideo}
-          src={videoSrc}
-          muted
-          playsInline
-          loop={isMobileVideo}
-          preload={isMobileVideo ? 'metadata' : 'auto'}
-          disablePictureInPicture
-          tabIndex={-1}
-          onError={handleVideoError}
-        />
+        {shouldLoadVideo ? (
+          <>
+            <video
+              ref={ambientRef}
+              className={styles.ambientVideo}
+              src={activeVideoSrc}
+              muted
+              playsInline
+              loop={isMobileVideo}
+              preload="none"
+              disablePictureInPicture
+              tabIndex={-1}
+              onError={handleVideoError}
+            />
 
-        <video
-          ref={mainRef}
-          className={styles.mainVideo}
-          src={videoSrc}
-          muted={false}
-          playsInline
-          loop={isMobileVideo}
-          preload={isMobileVideo ? 'metadata' : 'auto'}
-          disablePictureInPicture
-          tabIndex={-1}
-          aria-label="Introduction video"
-          onEnded={handleVideoEnd}
-          onError={handleVideoError}
-        />
+            <video
+              ref={mainRef}
+              className={styles.mainVideo}
+              src={activeVideoSrc}
+              muted={isMobileVideo}
+              playsInline
+              loop={isMobileVideo}
+              preload="none"
+              disablePictureInPicture
+              tabIndex={-1}
+              aria-label="Introduction video"
+              onEnded={handleVideoEnd}
+              onError={handleVideoError}
+            />
+          </>
+        ) : null}
       </div>
 
       <div className={styles.gradBottom} aria-hidden="true" />
