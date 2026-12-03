@@ -13,7 +13,7 @@ import { useLenis, scrollToSection } from './SmoothScroll';
 import styles from './VideoIntro.module.css';
 
 const DESKTOP_VIDEO_SRC = '/videos/talking-head.mp4';
-const MOBILE_VIDEO_SRC = '/assets/video/mobile.mp4';
+const MOBILE_VIDEO_SRC = '/videos/mobile.mp4';
 
 const IconChevronDown = () => (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
