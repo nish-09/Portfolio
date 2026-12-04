@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -215,7 +215,7 @@ export default function LeetCodeDossier() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase mb-3"
+            className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3"
           >
             Algorithms & Problem Solving
           </motion.p>

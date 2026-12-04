@@ -1,18 +1,34 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import Lanyard from './Lanyard';
 import { StorySection } from './StorySection';
 import { SITE_CONFIG } from '@/config/site.config';
+import { usePrefersReducedMotion } from '@/lib/use-media-query';
 import './AboutMe.css';
 
-// ─── Typewriter Component ──────────────────────────────────────────────────
+const Lanyard = dynamic(() => import('./Lanyard'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center w-full h-full">
+      <img
+        src="/assets/images/mypic.png"
+        alt="Nishit Parikh portrait"
+        width={320}
+        height={400}
+        className="w-60 sm:w-72 h-auto rounded-3xl border border-white/15 object-cover shadow-2xl"
+      />
+    </div>
+  ),
+});
+
 interface TypewriterProps {
   paragraphs: readonly string[];
   speed?: number;
   delayBetweenParagraphs?: number;
   onComplete?: () => void;
+  reducedMotion?: boolean;
 }
 
 function Typewriter({
@@ -20,13 +36,15 @@ function Typewriter({
   speed = 30,
   delayBetweenParagraphs = 200,
   onComplete,
+  reducedMotion = false,
 }: TypewriterProps) {
   const [displayedParagraphs, setDisplayedParagraphs] = useState<string[]>(
     paragraphs.map(() => '')
   );
   const [currentParagraphIndex, setCurrentParagraphIndex] = useState(0);
   const [currentCharacterIndex, setCurrentCharacterIndex] = useState(0);
-  const isDone = currentParagraphIndex >= paragraphs.length;
+
+  const isDone = reducedMotion || currentParagraphIndex >= paragraphs.length;
 
   useEffect(() => {
     if (isDone) {
@@ -54,11 +72,13 @@ function Typewriter({
     return () => clearTimeout(timer);
   }, [currentParagraphIndex, currentCharacterIndex, paragraphs, speed, delayBetweenParagraphs, onComplete, isDone]);
 
+  const itemsToShow = reducedMotion ? paragraphs : displayedParagraphs;
+
   return (
     <div className="space-y-4 sm:space-y-6 text-left">
-      {displayedParagraphs.map((text, idx) => {
-        if (idx > currentParagraphIndex) return null;
-        const isCurrentlyTyping = idx === currentParagraphIndex && !isDone;
+      {itemsToShow.map((text, idx) => {
+        if (!reducedMotion && idx > currentParagraphIndex) return null;
+        const isCurrentlyTyping = !reducedMotion && idx === currentParagraphIndex && !isDone;
         return (
           <p key={idx} className="break-words">
             {text}
@@ -78,11 +98,11 @@ const ABOUT_TAGS = SITE_CONFIG.about.tags;
 export default function AboutMe() {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const [inView, setInView] = useState(false);
   const [showCard, setShowCard] = useState(false);
 
-  // Viewport trigger for starting typewriter
   useEffect(() => {
     const el = textRef.current;
     if (!el) return;
@@ -119,23 +139,24 @@ export default function AboutMe() {
             >
               About <span className="text-purple-500">Me</span>
             </h2>
-            
-            <div className="space-y-4 sm:space-y-6 text-base sm:text-lg md:text-xl text-white/70 leading-relaxed text-center md:text-left text-pretty min-h-[16rem]">
-              {inView ? (
+
+            <div className="space-y-4 sm:space-y-6 text-base sm:text-lg md:text-xl text-white/75 leading-relaxed text-center md:text-left text-pretty min-h-[16rem]">
+              {inView || prefersReducedMotion ? (
                 <Typewriter
                   paragraphs={PARAGRAPHS}
                   speed={12}
                   delayBetweenParagraphs={250}
+                  reducedMotion={prefersReducedMotion}
                 />
               ) : (
-                <p className="opacity-0">...</p>
+                <p className="sr-only">{PARAGRAPHS[0]}</p>
               )}
-              
+
               <div className="pt-4 flex flex-wrap justify-center md:justify-start gap-2 sm:gap-3 md:gap-4">
                 {ABOUT_TAGS.map((tag) => (
                   <div
                     key={tag}
-                    className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-medium text-white/90"
+                    className="px-4 py-2 rounded-full border border-white/15 bg-white/5 text-sm font-medium text-white/90"
                   >
                     {tag}
                   </div>
@@ -145,21 +166,39 @@ export default function AboutMe() {
           </div>
 
           <div className="w-full min-w-0 md:w-1/2 h-[min(48vh,440px)] sm:h-[min(56vh,560px)] md:h-[700px] relative order-1 md:order-last shrink-0 flex items-center justify-center">
-            {showCard ? (
+            {prefersReducedMotion ? (
+              <div className="flex items-center justify-center w-full h-full">
+                <img
+                  src="/assets/images/mypic.png"
+                  alt="Nishit Parikh portrait"
+                  width={320}
+                  height={400}
+                  loading="lazy"
+                  className="w-60 sm:w-72 h-auto rounded-3xl border border-white/15 object-cover shadow-2xl"
+                />
+              </div>
+            ) : showCard ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.8, y: 30 }}
+                initial={{ opacity: 0, scale: 0.9, y: 24 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
+                transition={{ duration: 0.7, ease: 'easeOut' }}
                 className="w-full h-full relative"
               >
                 <Lanyard position={[0, 0, 20]} gravity={[0, -40, 0]} />
-                <div className="absolute bottom-4 sm:bottom-10 left-1/2 -translate-x-1/2 text-white/30 text-[10px] sm:text-xs tracking-widest uppercase pointer-events-none animate-pulse text-center w-full px-2">
-                  Grab the card
+                <div className="absolute bottom-4 sm:bottom-10 left-1/2 -translate-x-1/2 text-white/55 text-[10px] sm:text-xs tracking-widest uppercase pointer-events-none text-center w-full px-2">
+                  Drag the card
                 </div>
               </motion.div>
             ) : (
-              <div className="flex items-center justify-center text-white/20 text-sm tracking-widest uppercase animate-pulse border border-white/5 bg-white/[0.01] rounded-3xl w-full h-[85%]">
-                [ Awaiting transmission... ]
+              <div className="flex items-center justify-center w-full h-full">
+                <img
+                  src="/assets/images/mypic.png"
+                  alt="Nishit Parikh portrait"
+                  width={320}
+                  height={400}
+                  loading="lazy"
+                  className="w-60 sm:w-72 h-auto rounded-3xl border border-white/10 object-cover opacity-70"
+                />
               </div>
             )}
           </div>

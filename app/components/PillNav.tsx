@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
+import { usePrefersReducedMotion } from "@/lib/use-media-query";
 import "./PillNav.css";
 
 export type PillNavItem = {
@@ -60,6 +61,7 @@ export default function PillNav({
 }: PillNavProps) {
   const resolvedPillTextColor = pillTextColor ?? baseColor;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const logoImgRef = useRef<HTMLImageElement | null>(null);
   const logoTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -74,7 +76,7 @@ export default function PillNav({
       gsap.set(menu, { visibility: "hidden", opacity: 0, scaleY: 1 });
     }
 
-    if (initialLoadAnimation) {
+    if (initialLoadAnimation && !prefersReducedMotion) {
       const logoEl = logoRef.current;
       const navItems = navItemsRef.current;
 
@@ -100,9 +102,10 @@ export default function PillNav({
     return () => {
       logoTweenRef.current?.kill();
     };
-  }, [ease, initialLoadAnimation]);
+  }, [ease, initialLoadAnimation, prefersReducedMotion]);
 
   const handleLogoEnter = () => {
+    if (prefersReducedMotion) return;
     const img = logoImgRef.current;
     if (!img) return;
     logoTweenRef.current?.kill();
@@ -166,15 +169,15 @@ export default function PillNav({
     onMobileMenuClick?.();
   };
 
-  const closeMobileMenu = () => {
+  const closeMobileMenu = useCallback(() => {
     setIsMobileMenuOpen(false);
     const hamburger = hamburgerRef.current;
     const menu = mobileMenuRef.current;
 
     if (hamburger) {
       const lines = hamburger.querySelectorAll(".hamburger-line");
-      gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.3, ease });
-      gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.3, ease });
+      gsap.to(lines[0], { rotation: 0, y: 0, duration: prefersReducedMotion ? 0 : 0.3, ease });
+      gsap.to(lines[1], { rotation: 0, y: 0, duration: prefersReducedMotion ? 0 : 0.3, ease });
     }
 
     if (menu) {
@@ -182,7 +185,7 @@ export default function PillNav({
         opacity: 0,
         y: -10,
         scaleY: 1,
-        duration: 0.2,
+        duration: prefersReducedMotion ? 0 : 0.2,
         ease,
         transformOrigin: "top center",
         onComplete: () => {
@@ -190,7 +193,19 @@ export default function PillNav({
         },
       });
     }
-  };
+  }, [ease, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeMobileMenu();
+        hamburgerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen, closeMobileMenu]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, item: PillNavItem) => {
     onItemClick?.(e, item);
@@ -229,10 +244,10 @@ export default function PillNav({
     if (isRouterLink(item.href)) {
       return (
         <Link
-          role="menuitem"
           href={item.href}
           className={className}
           aria-label={item.ariaLabel || item.label}
+          aria-current={activeHref === item.href ? "page" : undefined}
           onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleLinkClick(e, item)}
         >
           {label}
@@ -242,10 +257,10 @@ export default function PillNav({
 
     return (
       <a
-        role="menuitem"
         href={item.href}
         className={className}
         aria-label={item.ariaLabel || item.label}
+        aria-current={activeHref === item.href ? "page" : undefined}
         onClick={(e) => handleLinkClick(e, item)}
       >
         {label}
@@ -282,9 +297,9 @@ export default function PillNav({
         )}
 
         <div className="pill-nav-items desktop-only" ref={navItemsRef}>
-          <ul className="pill-list" role="menubar">
+          <ul className="pill-list">
             {items.map((item, i) => (
-              <li key={item.href || `item-${i}`} role="none">
+              <li key={item.href || `item-${i}`}>
                 {renderPillLink(item)}
               </li>
             ))}
@@ -292,9 +307,12 @@ export default function PillNav({
         </div>
 
         <button
+          type="button"
           className="mobile-menu-button mobile-only"
           onClick={toggleMobileMenu}
-          aria-label="Toggle menu"
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-nav-menu"
           ref={hamburgerRef}
         >
           <span className="hamburger-line" />
@@ -302,7 +320,7 @@ export default function PillNav({
         </button>
       </nav>
 
-      <div className="mobile-menu-popover mobile-only" ref={mobileMenuRef} style={cssVars}>
+      <div id="mobile-nav-menu" className="mobile-menu-popover mobile-only" ref={mobileMenuRef} style={cssVars}>
         <ul className="mobile-menu-list">
           {items.map((item, i) => (
             <li key={item.href || `mobile-item-${i}`}>

@@ -16,6 +16,7 @@ import {
   getSnapshotGithubStats,
   type GithubRepo,
 } from "@/lib/github-data";
+import { usePrefersReducedMotion } from "@/lib/use-media-query";
 import "./GitHubStats.css";
 
 const INITIAL_GITHUB_STATS = getSnapshotGithubStats();
@@ -137,12 +138,34 @@ function RepoCard({ repo, index }: { repo: GithubRepo; index: number }) {
 
 // ─── Snake Strip ───────────────────────────────────────────────────────────────
 function SnakeStrip() {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const snakeSrc = GITHUB_STATS_URLS.snake;
   const fallbackSrc = GITHUB_STATS_URLS.snakeFallback;
 
   const [imgSrc, setImgSrc] = useState<string>(snakeSrc);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  if (prefersReducedMotion) {
+    return (
+      <div
+        className="w-full rounded-2xl border border-white/10 bg-black p-5 flex items-center justify-between gap-4"
+        aria-label="GitHub contribution summary"
+      >
+        <span className="text-xs font-mono tracking-widest text-white/65 uppercase">
+          Contribution Activity
+        </span>
+        <a
+          href={`https://github.com/${GITHUB_USERNAME}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-mono text-purple-300 underline underline-offset-4"
+        >
+          View contribution graph on GitHub →
+        </a>
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -154,7 +177,7 @@ function SnakeStrip() {
       aria-label="GitHub contribution snake animation"
     >
       <div className="flex items-center gap-2 px-5 py-3 border-b border-white/5">
-        <span className="text-xs font-mono tracking-widest text-white/30 uppercase">
+        <span className="text-xs font-mono tracking-widest text-white/60 uppercase">
           Contribution Snake
         </span>
         <span className="w-1.5 h-1.5 rounded-full bg-green-500/70 animate-pulse" aria-hidden="true" />
@@ -168,6 +191,8 @@ function SnakeStrip() {
           <img
             src={imgSrc}
             alt="GitHub contribution graph with snake animation"
+            width={840}
+            height={180}
             onLoad={() => setLoaded(true)}
             onError={() => {
               if (imgSrc !== fallbackSrc) {
@@ -181,7 +206,7 @@ function SnakeStrip() {
             loading="lazy"
           />
         ) : (
-          <p className="text-white/35 text-xs font-mono text-center py-4">
+          <p className="text-white/60 text-xs font-mono text-center py-4">
             Contribution snake unavailable — add the snk workflow to your profile repo.
           </p>
         )}
@@ -258,7 +283,7 @@ function StatPill({
       <span className="text-xl sm:text-2xl font-bold text-white tabular-nums">
         <AnimatedCounter value={value} suffix={suffix} duration={1400} />
       </span>
-      <span className="text-[10px] font-mono tracking-widest text-white/35 uppercase">
+      <span className="text-[11px] font-mono tracking-widest text-white/60 uppercase">
         {label}
       </span>
     </motion.div>
@@ -267,6 +292,7 @@ function StatPill({
 
 // ─── Main Section ──────────────────────────────────────────────────────────────
 export default function GitHubStats() {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -289,7 +315,10 @@ export default function GitHubStats() {
 
   return (
     <div ref={containerRef} className="w-full">
-        <motion.div style={{ opacity: sectionOpacity, y: sectionY }} className="w-full max-w-7xl mx-auto">
+        <motion.div
+          style={prefersReducedMotion ? undefined : { opacity: sectionOpacity, y: sectionY }}
+          className="w-full max-w-7xl mx-auto"
+        >
 
           {/* ── Section Heading ── */}
           <div className="text-center mb-10 sm:mb-14">
@@ -298,7 +327,7 @@ export default function GitHubStats() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase mb-3"
+              className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3"
             >
               Open Source Activity
             </motion.p>

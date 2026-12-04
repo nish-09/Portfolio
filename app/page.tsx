@@ -4,7 +4,7 @@ import ResearchSection from "./components/ResearchSection";
 import SkillsSection from "./components/SkillsSection";
 import ConnectSection from "./components/ConnectSection";
 import AboutMe from "./components/AboutMe";
-import Galaxy from "./components/Galaxy";
+import GalaxyBackground from "./components/GalaxyBackground";
 import GitHubStats from "./components/GitHubStats";
 import LeetCodeDossier from "./components/LeetCodeDossier";
 import Achievements from "./components/Achievements";
@@ -18,19 +18,7 @@ export default function Home() {
   return (
     <main id="home" className="min-h-screen min-h-[100dvh] w-full min-w-0 bg-black text-[#fcfcfc] relative overflow-x-clip">
       <div className="fixed inset-0 z-0 pointer-events-none opacity-80">
-        <Galaxy
-          mouseRepulsion={true}
-          mouseInteraction={true}
-          density={3}
-          glowIntensity={0.2}
-          saturation={1.0}
-          hueShift={0}
-          rotationSpeed={0.05}
-          repulsionStrength={0.5}
-          starSpeed={0.1}
-          speed={0.1}
-          transparent={true}
-        />
+        <GalaxyBackground />
       </div>
 
       <div className="relative z-10 w-full min-w-0">

@@ -195,10 +195,15 @@ export default function CinematicLayer() {
     };
     window.addEventListener('resize', onResize, { passive: true });
 
-    // ── animation loop ────────────────────────────────────────────────────────
-    let rafId: number;
+    // ── animation loop (paused off-screen or when tab hidden) ─────────────────
+    let rafId = 0;
+    let isVisible = true;
 
     const tick = () => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(tick);
       const t = performance.now() * 0.001;
 
@@ -223,11 +228,42 @@ export default function CinematicLayer() {
 
       renderer.render(scene, camera);
     };
-    tick();
+
+    const startLoop = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0 },
+    );
+    observer.observe(mount);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    startLoop();
 
     // ── cleanup ───────────────────────────────────────────────────────────────
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
       geo.dispose();

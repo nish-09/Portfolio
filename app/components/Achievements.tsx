@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import CircularGallery from "./CircularGallery";
 import { ACHIEVEMENTS_CONFIG as ACHIEVEMENTS } from "@/config/achievements.config";
+import { usePrefersReducedMotion } from "@/lib/use-media-query";
+
+const CircularGallery = dynamic(() => import("./CircularGallery"), { ssr: false });
 
 const GALLERY_ITEMS = ACHIEVEMENTS.map((item) => ({
   image: item.image,
@@ -38,10 +41,20 @@ const cardVariants = {
 };
 
 export default function Achievements() {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [lightbox, setLightbox] = useState<{
     image: string;
     title: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightbox]);
 
   const handleGalleryClick = useCallback((index: number) => {
     const item = ACHIEVEMENTS[index];
@@ -58,7 +71,7 @@ export default function Achievements() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase mb-3"
+          className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3"
         >
           Milestones & Recognition
         </motion.p>
@@ -82,20 +95,22 @@ export default function Achievements() {
         </motion.p>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "0px 0px -5% 0px" }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-[100vw] max-w-[100vw] left-1/2 -translate-x-1/2 mb-12 sm:mb-16 md:mb-20 overflow-hidden"
-        style={{ height: "min(420px, 52dvh)", minHeight: "280px" }}
-      >
-        <CircularGallery
-          items={GALLERY_ITEMS}
-          onItemClick={handleGalleryClick}
-          {...GALLERY_PROPS}
-        />
-      </motion.div>
+      {!prefersReducedMotion ? (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -5% 0px" }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-[100vw] max-w-[100vw] left-1/2 -translate-x-1/2 mb-12 sm:mb-16 md:mb-20 overflow-hidden"
+          style={{ height: "min(420px, 52dvh)", minHeight: "280px" }}
+        >
+          <CircularGallery
+            items={GALLERY_ITEMS}
+            onItemClick={handleGalleryClick}
+            {...GALLERY_PROPS}
+          />
+        </motion.div>
+      ) : null}
 
       <motion.div
         variants={containerVariants}
@@ -124,7 +139,7 @@ export default function Achievements() {
             <h3 className="text-sm sm:text-base font-mono font-bold text-white group-hover:text-emerald-300 transition-colors duration-200">
               {item.title}
             </h3>
-            <p className="text-xs sm:text-sm text-white/45 leading-relaxed font-mono">
+            <p className="text-xs sm:text-sm text-white/65 leading-relaxed font-mono">
               {item.description}
             </p>
             <div className="absolute top-4 right-4 w-1.5 h-1.5 rounded-full bg-emerald-500/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

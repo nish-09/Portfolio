@@ -67,6 +67,8 @@ class X {
   #animationState = { elapsed: 0, delta: 0 };
   #isAnimating: boolean = false;
   #isVisible: boolean = false;
+  #boundOnResize: () => void = () => {};
+  #boundOnVisibilityChange: () => void = () => {};
 
   canvas!: HTMLCanvasElement;
   camera!: PerspectiveCamera;
@@ -134,10 +136,12 @@ class X {
   }
 
   #initObservers() {
+    this.#boundOnResize = this.#onResize.bind(this);
+    this.#boundOnVisibilityChange = this.#onVisibilityChange.bind(this);
     if (!(this.#config.size instanceof Object)) {
-      window.addEventListener('resize', this.#onResize.bind(this));
+      window.addEventListener('resize', this.#boundOnResize);
       if (this.#config.size === 'parent' && this.canvas.parentNode) {
-        this.#resizeObserver = new ResizeObserver(this.#onResize.bind(this));
+        this.#resizeObserver = new ResizeObserver(this.#boundOnResize);
         this.#resizeObserver.observe(this.canvas.parentNode as Element);
       }
     }
@@ -147,7 +151,7 @@ class X {
       threshold: 0
     });
     this.#intersectionObserver.observe(this.canvas);
-    document.addEventListener('visibilitychange', this.#onVisibilityChange.bind(this));
+    document.addEventListener('visibilitychange', this.#boundOnVisibilityChange);
   }
 
   #onResize() {
@@ -303,10 +307,10 @@ class X {
   }
 
   #onResizeCleanup() {
-    window.removeEventListener('resize', this.#onResize.bind(this));
+    window.removeEventListener('resize', this.#boundOnResize);
     this.#resizeObserver?.disconnect();
     this.#intersectionObserver?.disconnect();
-    document.removeEventListener('visibilitychange', this.#onVisibilityChange.bind(this));
+    document.removeEventListener('visibilitychange', this.#boundOnVisibilityChange);
   }
 }
 

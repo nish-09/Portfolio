@@ -272,8 +272,12 @@ class App {
   onCheckDebounce: () => void; renderer!: Renderer; gl!: OGLRenderingContext; camera!: Camera; scene!: Transform;
   screen!: ScreenSize; viewport!: ScreenSize; planeGeometry!: Plane; medias: Media[] = []; mediasImages: GalleryItem[] = [];
   raf: number = 0;
+  isVisible: boolean = true;
+  reduceMotion: boolean = false;
+  observer?: IntersectionObserver;
   boundOnResize!: () => void; boundOnWheel!: (e: WheelEvent) => void; boundOnTouchDown!: (e: MouseEvent | TouchEvent) => void;
   boundOnTouchMove!: (e: MouseEvent | TouchEvent) => void; boundOnTouchUp!: (e: MouseEvent | TouchEvent) => void;
+  boundOnVisibilityChange!: () => void;
   isDown: boolean = false; start: number = 0; startX: number = 0;
   lastInteraction: number = Date.now();
   autoScrollSpeed: number = 0.008;
@@ -284,11 +288,23 @@ class App {
     this.container = container;
     this.scrollSpeed = scrollSpeed;
     this.onItemClick = onItemClick ?? null;
+    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.scroll = { ease: scrollEase, current: 0, target: 0, last: 0 };
     this.onCheckDebounce = debounce(this.onCheck.bind(this), 200);
     this.createRenderer(); this.createCamera(); this.createScene(); this.onResize();
     this.createGeometry(); this.createMedias(items, bend, textColor, borderRadius, font);
-    this.update(); this.addEventListeners();
+    this.addEventListeners();
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        this.isVisible = entry.isIntersecting;
+        if (this.isVisible && !document.hidden && !this.raf) {
+          this.update();
+        }
+      },
+      { threshold: 0 },
+    );
+    this.observer.observe(this.container);
+    this.update();
   }
 
   createRenderer() {
@@ -383,8 +399,12 @@ class App {
     if (this.medias) this.medias.forEach(media => media.onResize({ screen: this.screen, viewport: this.viewport }));
   }
   update() {
+    if (!this.isVisible || document.hidden) {
+      this.raf = 0;
+      return;
+    }
     const idle = Date.now() - this.lastInteraction > this.idleDelay;
-    if (idle && !this.isDown) {
+    if (idle && !this.isDown && !this.reduceMotion) {
       this.scroll.target += this.autoScrollSpeed;
     }
 
@@ -395,12 +415,19 @@ class App {
     this.scroll.last = this.scroll.current;
     this.raf = window.requestAnimationFrame(this.update.bind(this));
   }
+  onVisibilityChange() {
+    if (!document.hidden && this.isVisible && !this.raf) {
+      this.update();
+    }
+  }
   addEventListeners() {
     this.boundOnResize = this.onResize.bind(this);
     this.boundOnWheel = this.onWheel.bind(this);
     this.boundOnTouchDown = this.onTouchDown.bind(this);
     this.boundOnTouchMove = this.onTouchMove.bind(this);
     this.boundOnTouchUp = this.onTouchUp.bind(this);
+    this.boundOnVisibilityChange = this.onVisibilityChange.bind(this);
+    document.addEventListener('visibilitychange', this.boundOnVisibilityChange);
     window.addEventListener('resize', this.boundOnResize);
     this.container.addEventListener('wheel', this.boundOnWheel, { passive: false });
     this.container.addEventListener('mousedown', this.boundOnTouchDown);
@@ -412,6 +439,8 @@ class App {
   }
   destroy() {
     window.cancelAnimationFrame(this.raf);
+    this.observer?.disconnect();
+    document.removeEventListener('visibilitychange', this.boundOnVisibilityChange);
     window.removeEventListener('resize', this.boundOnResize);
 
     this.container.removeEventListener('wheel', this.boundOnWheel);

@@ -12,3 +12,9 @@
 .glow-pulse-orange {
   animation: glowPulseOrange 4.5s ease-in-out infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-pulse-orange {
+    animation: none !important;
+  }
+}

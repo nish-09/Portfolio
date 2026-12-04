@@ -12,7 +12,7 @@ export default function ConnectSection() {
     <StorySection id="contact" aria-labelledby="contact-heading" className="relative w-full min-w-0 max-w-[100vw] py-16 sm:py-20 md:py-28 bg-transparent overflow-hidden pl-[max(0.5rem,env(safe-area-inset-left,0px))] pr-[max(0.5rem,env(safe-area-inset-right,0px))] sm:px-4 md:px-0">
 
       <div className="relative z-10 w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-6 text-center mb-10 sm:mb-16">
-        <p className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/30 uppercase mb-3 sm:mb-4">
+        <p className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3 sm:mb-4">
           {SITE_CONFIG.contact.eyebrow}
         </p>
         <h2
@@ -21,7 +21,7 @@ export default function ConnectSection() {
         >
           {SITE_CONFIG.contact.heading}
         </h2>
-        <p className="text-white/50 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2">
+        <p className="text-white/70 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2">
           {SITE_CONFIG.contact.subtitle}
         </p>
       </div>
@@ -31,7 +31,7 @@ export default function ConnectSection() {
       </div>
 
       <div className="relative z-10 mb-8 w-full min-w-0 px-2 sm:px-4">
-        <p className="text-center text-xs sm:text-sm font-mono tracking-widest text-white/25 uppercase mb-4 sm:mb-5">
+        <p className="text-center text-xs sm:text-sm font-mono tracking-widest text-white/60 uppercase mb-4 sm:mb-5">
           Find me on
         </p>
 

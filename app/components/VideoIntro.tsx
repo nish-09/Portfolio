@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import {
   useCallback,
   useEffect,
@@ -7,15 +8,18 @@ import {
   useState,
 } from 'react';
 import { gsap } from 'gsap';
-import CinematicLayer from './CinematicLayer';
 import { useSiteReady } from './SitePreloader';
 import { useLenis, scrollToSection } from './SmoothScroll';
 import { SITE_CONFIG } from '@/config/site.config';
 import { useMediaQuery, usePrefersReducedMotion } from '@/lib/use-media-query';
 import styles from './VideoIntro.module.css';
 
+const CinematicLayer = dynamic(() => import('./CinematicLayer'), { ssr: false });
+
 const DESKTOP_VIDEO_SRC = '/videos/talking-head.mp4';
 const MOBILE_VIDEO_SRC = '/videos/mobile.mp4';
+const DESKTOP_POSTER_SRC = '/videos/poster-desktop.webp';
+const MOBILE_POSTER_SRC = '/videos/poster-mobile.webp';
 
 const IconChevronDown = () => (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
@@ -30,12 +34,15 @@ export default function VideoIntro() {
   const hasLeftHeroRef = useRef(false);
   const hasStartedRef = useRef(false);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [manualPlayRequested, setManualPlayRequested] = useState(false);
+
   const prefersReducedMotion = usePrefersReducedMotion();
   const isMobileViewport = useMediaQuery(
     '(max-width: 768px), (max-aspect-ratio: 9/16)',
     false,
   );
   const videoSrc = isMobileViewport ? MOBILE_VIDEO_SRC : DESKTOP_VIDEO_SRC;
+  const posterSrc = isMobileViewport ? MOBILE_POSTER_SRC : DESKTOP_POSTER_SRC;
   const [fallbackDesktop, setFallbackDesktop] = useState(false);
   const activeVideoSrc = fallbackDesktop ? DESKTOP_VIDEO_SRC : videoSrc;
   const isMobileVideo = activeVideoSrc === MOBILE_VIDEO_SRC;
@@ -43,44 +50,44 @@ export default function VideoIntro() {
   const siteReady = useSiteReady();
   const lenis = useLenis();
 
-  const shouldSkipAutoplay = useCallback(() => {
+  const isDataSaverOrReduced = useCallback(() => {
     if (prefersReducedMotion) return true;
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (nav.connection?.saveData) return true;
-    return false;
+    return Boolean(nav.connection?.saveData);
   }, [prefersReducedMotion]);
 
   const startVideos = useCallback(() => {
     const main = mainRef.current;
     const ambient = ambientRef.current;
-    if (!main || !ambient || !shouldLoadVideo) return;
-    if (shouldSkipAutoplay()) return;
+    if (!main || !shouldLoadVideo) return;
 
     main.muted = isMobileVideo;
     main.volume = 1;
     main.currentTime = 0;
-    ambient.currentTime = 0;
     void main.play().catch(() => {
-      // Browser autoplay policy may block unmuted desktop playback; retry muted.
       main.muted = true;
       void main.play().catch(() => undefined);
     });
-    void ambient.play().catch(() => undefined);
+    if (ambient) {
+      ambient.currentTime = 0;
+      void ambient.play().catch(() => undefined);
+    }
     hasStartedRef.current = true;
-  }, [isMobileVideo, shouldLoadVideo, shouldSkipAutoplay]);
+  }, [isMobileVideo, shouldLoadVideo]);
 
   useEffect(() => {
     if (!siteReady || shouldLoadVideo) return;
-    if (shouldSkipAutoplay()) return;
+    // Never autoplay heavy video on mobile, data-saver, or reduced-motion connections.
+    if (isMobileViewport || isDataSaverOrReduced()) return;
 
     const triggerLoad = () => setShouldLoadVideo(true);
     if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(triggerLoad, { timeout: 600 });
+      const id = window.requestIdleCallback(triggerLoad, { timeout: 900 });
       return () => window.cancelIdleCallback(id);
     }
-    const timer = globalThis.setTimeout(triggerLoad, 150);
+    const timer = globalThis.setTimeout(triggerLoad, 350);
     return () => globalThis.clearTimeout(timer);
-  }, [siteReady, shouldLoadVideo, shouldSkipAutoplay]);
+  }, [siteReady, shouldLoadVideo, isMobileViewport, isDataSaverOrReduced]);
 
   const handleVideoError = useCallback(() => {
     if (activeVideoSrc !== DESKTOP_VIDEO_SRC) {
@@ -89,9 +96,10 @@ export default function VideoIntro() {
   }, [activeVideoSrc]);
 
   useEffect(() => {
-    if (!siteReady || !shouldLoadVideo) return;
+    if (!shouldLoadVideo) return;
+    if (!manualPlayRequested && (isMobileViewport || isDataSaverOrReduced())) return;
     startVideos();
-  }, [siteReady, shouldLoadVideo, startVideos, activeVideoSrc]);
+  }, [shouldLoadVideo, manualPlayRequested, isMobileViewport, isDataSaverOrReduced, startVideos, activeVideoSrc]);
 
   useEffect(() => {
     if (!siteReady || !sectionRef.current || prefersReducedMotion) return;
@@ -102,20 +110,20 @@ export default function VideoIntro() {
       tl
         .fromTo(
           `.${styles.tagline}`,
-          { y: 14 },
-          { opacity: 1, y: 0, duration: 0.7 },
+          { y: 12 },
+          { opacity: 1, y: 0, duration: 0.65 },
         )
         .fromTo(
           `.${styles.firstName}`,
-          { y: 28 },
-          { opacity: 1, y: 0, duration: 0.75 },
+          { y: 24 },
+          { opacity: 1, y: 0, duration: 0.7 },
           '-=0.5',
         )
         .fromTo(
           `.${styles.lastName}`,
-          { y: 28 },
-          { opacity: 1, y: 0, duration: 0.75 },
-          '-=0.6',
+          { y: 24 },
+          { opacity: 1, y: 0, duration: 0.7 },
+          '-=0.55',
         )
         .fromTo(
           `.${styles.divider}`,
@@ -123,21 +131,21 @@ export default function VideoIntro() {
           {
             opacity: 1,
             scaleX: 1,
-            duration: 0.6,
+            duration: 0.55,
             transformOrigin: 'left center',
           },
           '-=0.45',
         )
         .fromTo(
           `.${styles.role}`,
-          { y: 12 },
-          { opacity: 1, y: 0, duration: 0.65 },
+          { y: 10 },
+          { opacity: 1, y: 0, duration: 0.6 },
           '-=0.4',
         )
         .fromTo(
           `.${styles.scrollIndicator}`,
           { y: 8 },
-          { opacity: 1, y: 0, duration: 0.5 },
+          { opacity: 1, y: 0, duration: 0.45 },
           '-=0.3',
         );
     }, sectionRef);
@@ -157,7 +165,7 @@ export default function VideoIntro() {
     };
     main.addEventListener('timeupdate', sync, { passive: true });
     return () => main.removeEventListener('timeupdate', sync);
-  }, []);
+  }, [shouldLoadVideo]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -171,7 +179,7 @@ export default function VideoIntro() {
           if (hasLeftHeroRef.current && siteReady && hasStartedRef.current) {
             if (main) {
               main.currentTime = 0;
-              main.muted = false;
+              main.muted = isMobileVideo;
               void main.play().catch(() => undefined);
             }
             if (ambient) {
@@ -206,6 +214,11 @@ export default function VideoIntro() {
     scrollToSection(lenis, 'about', { duration: 1.8 });
   }, [lenis]);
 
+  const handleManualPlay = useCallback(() => {
+    setManualPlayRequested(true);
+    setShouldLoadVideo(true);
+  }, []);
+
   return (
     <section
       ref={sectionRef}
@@ -214,25 +227,36 @@ export default function VideoIntro() {
       className={styles.section}
     >
       <div className={styles.mediaLayer} aria-hidden="true">
+        <img
+          src={posterSrc}
+          alt=""
+          width={isMobileViewport ? 540 : 1280}
+          height={isMobileViewport ? 960 : 720}
+          fetchPriority="high"
+          decoding="async"
+          className={styles.mainVideo}
+        />
         {shouldLoadVideo ? (
           <>
-            <video
-              ref={ambientRef}
-              className={styles.ambientVideo}
-              src={activeVideoSrc}
-              muted
-              playsInline
-              loop={isMobileVideo}
-              preload="none"
-              disablePictureInPicture
-              tabIndex={-1}
-              onError={handleVideoError}
-            />
+            {!isMobileViewport ? (
+              <video
+                ref={ambientRef}
+                className={styles.ambientVideo}
+                src={activeVideoSrc}
+                muted
+                playsInline
+                preload="none"
+                disablePictureInPicture
+                tabIndex={-1}
+                onError={handleVideoError}
+              />
+            ) : null}
 
             <video
               ref={mainRef}
               className={styles.mainVideo}
               src={activeVideoSrc}
+              poster={posterSrc}
               muted={isMobileVideo}
               playsInline
               loop={isMobileVideo}
@@ -251,7 +275,7 @@ export default function VideoIntro() {
       <div className={styles.gradTop} aria-hidden="true" />
       <div className={styles.gradVignette} aria-hidden="true" />
 
-      <CinematicLayer />
+      {siteReady && !isMobileViewport && !prefersReducedMotion ? <CinematicLayer /> : null}
 
       <div className={styles.content}>
         <p className={styles.tagline}>{SITE_CONFIG.hero.tagline}</p>
@@ -265,10 +289,20 @@ export default function VideoIntro() {
           <br />
           {SITE_CONFIG.hero.roleLines[1]}
         </p>
+        {!shouldLoadVideo && !prefersReducedMotion ? (
+          <button
+            type="button"
+            onClick={handleManualPlay}
+            className="pointer-events-auto mt-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-mono text-white/85 hover:bg-white/15 transition-colors cursor-pointer"
+          >
+            Play intro video
+          </button>
+        ) : null}
       </div>
 
       <button
         id="vi-scroll-btn"
+        type="button"
         className={styles.scrollIndicator}
         onClick={handleScroll}
         aria-label="Scroll to next section"

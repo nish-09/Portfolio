@@ -2,6 +2,7 @@
 
 import { Renderer, Program, Mesh, Color, Triangle } from 'ogl';
 import { useEffect, useRef } from 'react';
+import { usePrefersReducedMotion } from '@/lib/use-media-query';
 import './Galaxy.css';
 
 const vertexShader = `
@@ -212,6 +213,8 @@ export default function Galaxy({
   transparent = true,
   ...rest
 }: GalaxyProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const isAnimated = !disableAnimation && !prefersReducedMotion;
   const ctnDom = useRef<HTMLDivElement>(null);
   const targetMousePos = useRef({ x: 0.5, y: 0.5 });
   const smoothMousePos = useRef({ x: 0.5, y: 0.5 });
@@ -223,7 +226,8 @@ export default function Galaxy({
     const ctn = ctnDom.current;
     const renderer = new Renderer({
       alpha: transparent,
-      premultipliedAlpha: false
+      premultipliedAlpha: false,
+      dpr: Math.min(window.devicePixelRatio || 1, 1.5),
     });
     const gl = renderer.gl;
 
@@ -266,7 +270,7 @@ export default function Galaxy({
     });
 
     const mesh = new Mesh(gl, { geometry, program });
-    let animateId: number;
+    let animateId = 0;
 
     function resize() {
       if (!ctn) return;
@@ -277,16 +281,21 @@ export default function Galaxy({
         gl.canvas.height,
         gl.canvas.width / gl.canvas.height
       );
+      if (!isAnimated) {
+        renderer.render({ scene: mesh });
+      }
     }
     window.addEventListener('resize', resize, false);
     resize();
 
     function update(t: number) {
-      animateId = requestAnimationFrame(update);
-      if (!disableAnimation) {
-        program.uniforms.uTime.value = t * 0.001;
-        program.uniforms.uStarSpeed.value = (t * 0.001 * starSpeed) / 10.0;
+      if (document.hidden) {
+        animateId = 0;
+        return;
       }
+      animateId = requestAnimationFrame(update);
+      program.uniforms.uTime.value = t * 0.001;
+      program.uniforms.uStarSpeed.value = (t * 0.001 * starSpeed) / 10.0;
 
       const lerpFactor = 0.05;
       smoothMousePos.current.x += (targetMousePos.current.x - smoothMousePos.current.x) * lerpFactor;
@@ -300,8 +309,25 @@ export default function Galaxy({
 
       renderer.render({ scene: mesh });
     }
-    animateId = requestAnimationFrame(update);
+
+    const onVisibilityChange = () => {
+      if (!isAnimated) return;
+      if (document.hidden) {
+        cancelAnimationFrame(animateId);
+        animateId = 0;
+      } else if (!animateId) {
+        animateId = requestAnimationFrame(update);
+      }
+    };
+
     ctn.appendChild(gl.canvas as HTMLCanvasElement);
+
+    if (isAnimated) {
+      animateId = requestAnimationFrame(update);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    } else {
+      renderer.render({ scene: mesh });
+    }
 
     function handleMouseMove(e: MouseEvent) {
       if (!ctn) return;
@@ -316,7 +342,7 @@ export default function Galaxy({
       targetMouseActive.current = 0.0;
     }
 
-    if (mouseInteraction) {
+    if (mouseInteraction && isAnimated) {
       // Listen globally on window to capture interaction even behind overlays
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseleave', handleMouseLeave);
@@ -324,8 +350,9 @@ export default function Galaxy({
 
     return () => {
       cancelAnimationFrame(animateId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', resize);
-      if (mouseInteraction) {
+      if (mouseInteraction && isAnimated) {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('mouseleave', handleMouseLeave);
       }
@@ -340,7 +367,7 @@ export default function Galaxy({
     starSpeed,
     density,
     hueShift,
-    disableAnimation,
+    isAnimated,
     speed,
     mouseInteraction,
     glowIntensity,

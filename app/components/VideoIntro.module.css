@@ -150,7 +150,7 @@
 
 .role {
   font-size: clamp(0.75rem, 1.45vw, 1.05rem);
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.72);
   font-weight: 300;
   line-height: 1.7;
   letter-spacing: 0.025em;
@@ -240,5 +240,12 @@
 @media (max-width: 640px) {
   .content {
     padding: 0 1.25rem clamp(5rem, 16dvh, 8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollLine,
+  .scrollChevrons {
+    animation: none !important;
   }
 }

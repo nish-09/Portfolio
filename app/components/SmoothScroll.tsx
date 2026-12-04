@@ -1,6 +1,7 @@
 'use client';
 
 import Lenis from 'lenis';
+import { MotionConfig } from 'framer-motion';
 import {
   createContext,
   useContext,
@@ -8,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { usePrefersReducedMotion } from '@/lib/use-media-query';
 
 const LenisContext = createContext<Lenis | null>(null);
 
@@ -22,6 +24,15 @@ export function scrollToSection(
 ) {
   const el = document.getElementById(id);
   if (!el) return;
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced) {
+    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    return;
+  }
 
   const duration = options?.duration ?? 1.45;
   const offset = options?.offset ?? 0;
@@ -45,8 +56,14 @@ const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const [lenis, setLenis] = useState<Lenis | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      const id = requestAnimationFrame(() => setLenis(null));
+      return () => cancelAnimationFrame(id);
+    }
+
     const instance = new Lenis({
       autoRaf: true,
       duration: 1.35,
@@ -65,7 +82,11 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       instance.destroy();
       setLenis(null);
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
-  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>
+    </MotionConfig>
+  );
 }

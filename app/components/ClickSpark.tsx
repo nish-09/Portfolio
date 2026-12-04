@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
-import { useMediaQuery } from "@/lib/use-media-query";
+import { useMediaQuery, usePrefersReducedMotion } from "@/lib/use-media-query";
 
 interface Spark {
   id: number;
@@ -31,51 +31,50 @@ export default function ClickSpark({
   extraScale = 1,
 }: ClickSparkProps) {
   const finePointer = useMediaQuery("(pointer: fine)", false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const enabled = finePointer && !prefersReducedMotion;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sparksRef = useRef<Spark[]>([]);
   const rafRef = useRef<number>(0);
+  const runningRef = useRef(false);
   const nextIdRef = useRef(0);
-  const mouseRef = useRef({ x: -200, y: -200 });
-  const isClickingRef = useRef(false);
 
   const easingFn = useCallback(
     (t: number): number => {
       switch (easing) {
-        case "ease-in": return t * t;
-        case "ease-out": return t * (2 - t);
-        case "ease-in-out": return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-        default: return t;
+        case "ease-in":
+          return t * t;
+        case "ease-out":
+          return t * (2 - t);
+        case "ease-in-out":
+          return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        default:
+          return t;
       }
     },
-    [easing]
+    [easing],
   );
 
-  useEffect(() => {
-    if (!finePointer) return;
+  const startLoop = useCallback(() => {
+    if (runningRef.current) return;
+    runningRef.current = true;
 
     const draw = () => {
       const canvas = canvasRef.current;
-      if (!canvas) return;
+      if (!canvas) {
+        runningRef.current = false;
+        return;
+      }
       const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      if (!ctx) {
+        runningRef.current = false;
+        return;
+      }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const now = performance.now();
-      const { x, y } = mouseRef.current;
-
-      ctx.beginPath();
-      ctx.arc(x, y, 12, 0, Math.PI * 2);
-      ctx.strokeStyle = isClickingRef.current ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.55)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.fill();
-
       sparksRef.current = sparksRef.current.filter((spark) => {
         const elapsed = now - spark.startTime;
         if (elapsed >= duration) return false;
@@ -95,8 +94,8 @@ export default function ClickSpark({
         ctx.lineWidth = size * 0.15;
         ctx.lineCap = "round";
 
-        const tailX = spark.x + (dist * 0.6) * Math.cos(spark.angle);
-        const tailY = spark.y + (dist * 0.6) * Math.sin(spark.angle);
+        const tailX = spark.x + dist * 0.6 * Math.cos(spark.angle);
+        const tailY = spark.y + dist * 0.6 * Math.sin(spark.angle);
         ctx.beginPath();
         ctx.moveTo(tailX, tailY);
         ctx.lineTo(sx, sy);
@@ -111,15 +110,18 @@ export default function ClickSpark({
         return true;
       });
 
-      rafRef.current = requestAnimationFrame(draw);
+      if (sparksRef.current.length > 0) {
+        rafRef.current = requestAnimationFrame(draw);
+      } else {
+        runningRef.current = false;
+      }
     };
 
     rafRef.current = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [sparkColor, sparkSize, sparkRadius, duration, easingFn, extraScale, finePointer]);
+  }, [duration, easingFn, extraScale, sparkColor, sparkRadius, sparkSize]);
 
   useEffect(() => {
-    if (!finePointer) return;
+    if (!enabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const resize = () => {
@@ -134,31 +136,10 @@ export default function ClickSpark({
       window.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("resize", resize);
     };
-  }, [finePointer]);
+  }, [enabled]);
 
   useEffect(() => {
-    if (!finePointer) return;
-    const onMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
-    };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, [finePointer]);
-
-  useEffect(() => {
-    if (!finePointer) return;
-    const onDown = () => { isClickingRef.current = true; };
-    const onUp = () => { isClickingRef.current = false; };
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("mouseup", onUp);
-    return () => {
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("mouseup", onUp);
-    };
-  }, [finePointer]);
-
-  useEffect(() => {
-    if (!finePointer) return;
+    if (!enabled) return;
     const handleClick = (e: MouseEvent) => {
       const angleStep = (2 * Math.PI) / sparkCount;
       const now = performance.now();
@@ -171,12 +152,17 @@ export default function ClickSpark({
           startTime: now,
         });
       }
+      startLoop();
     };
     window.addEventListener("click", handleClick);
-    return () => window.removeEventListener("click", handleClick);
-  }, [sparkCount, finePointer]);
+    return () => {
+      window.removeEventListener("click", handleClick);
+      cancelAnimationFrame(rafRef.current);
+      runningRef.current = false;
+    };
+  }, [sparkCount, enabled, startLoop]);
 
-  if (!finePointer) return null;
+  if (!enabled) return null;
 
   return (
     <canvas

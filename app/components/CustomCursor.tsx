@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, useSpring, useMotionValue } from 'framer-motion';
-import { useMediaQuery } from '@/lib/use-media-query';
+import { useMediaQuery, usePrefersReducedMotion } from '@/lib/use-media-query';
 
 export default function CustomCursor() {
   const [isHovering, setIsHovering] = useState(false);
@@ -17,9 +17,11 @@ export default function CustomCursor() {
   const trailY = useSpring(mouseY, springConfig);
 
   const finePointer = useMediaQuery('(pointer: fine)', false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const enabled = finePointer && !prefersReducedMotion;
 
   useEffect(() => {
-    if (!finePointer) return;
+    if (!enabled) return;
     const handleMouseMove = (e: MouseEvent) => {
       if (!isVisible) setIsVisible(true);
       mouseX.set(e.clientX);
@@ -62,9 +64,9 @@ export default function CustomCursor() {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, [mouseX, mouseY, isVisible, finePointer]);
+  }, [mouseX, mouseY, isVisible, enabled]);
 
-  if (!finePointer) return null;
+  if (!enabled) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[9999]">
