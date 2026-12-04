@@ -31,12 +31,10 @@ export const SITE_CONFIG = {
   },
   about: {
     // DRAFT FOR REVIEW — edit these paragraphs directly before removing this comment.
-    // TODO (conflict with previous resume): Suvidha Foundation (Jul–Aug 2025) and DentXAI
-    // wording are omitted here until you confirm which version (new resume vs code) to display.
     paragraphs: [
       "I'm a B.E. Artificial Intelligence & Data Science student at Thadomal Shahani Engineering College (TSEC), University of Mumbai (2024–2028, CGPA 8.65), building retrieval-augmented generation (RAG) systems, LLM applications, and full-stack platforms.",
-      'I work primarily with Python, TypeScript, FastAPI, Next.js, PostgreSQL, and vector stores like ChromaDB and Qdrant — across builds including Customer360, MarksWala, Hemratan Apartment Manager, and ARGMT.',
-      'I lead a 100+ member team as President of the Rotaract Club of TSEC (previously Joint Secretary and General Body Member) and completed a Research Internship at TSEC (Jun–Jul 2026) co-building ARGMT.',
+      'I work primarily with Python, TypeScript, FastAPI, Next.js, and PostgreSQL — across builds including Customer360, MarksWala, Liftr, DentXAI (YOLOv8), Hemratan Apartment Manager, and ARGMT.',
+      'I lead a 100+ member team as President of the Rotaract Club of TSEC (previously Joint Secretary and General Body Member), interned in Frontend Development at Suvidha Foundation, and completed a Research Internship at TSEC (Jun–Jul 2026) co-building ARGMT.',
     ],
     tags: [
       'RAG & LLM Systems',

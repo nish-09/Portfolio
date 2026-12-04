@@ -17,22 +17,9 @@ export interface CompactAchievementItem {
 }
 
 /**
- * Achievements & Milestones sourced from `public/resume.pdf` (Resume_2026_NOV.pdf).
+ * Achievements & Milestones sourced from `public/resume.pdf` and confirmed choices.
  * Ordered by recruiter impact: hackathons & research first, leadership & internships,
- * then additional hackathon recognitions.
- *
- * TODO (awaiting your confirmation):
- * - Suvidha Foundation (Frontend Development Intern, Jul–Aug 2025) appeared in the
- *   previous resume and your instructions, but is absent from Resume_2026_NOV.pdf.
- *   Uncomment/restore if you still want it listed on the site:
- *   {
- *     index: '07',
- *     label: 'Internship',
- *     title: 'Frontend Development Intern',
- *     organization: 'Suvidha Foundation (NGO)',
- *     date: 'Jul 2025 – Aug 2025',
- *     context: 'Built and shipped frontend deliverables during a two-month NGO internship.',
- *   },
+ * then additional hackathon recognitions and prior internships.
  */
 export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
   {
@@ -53,7 +40,7 @@ export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
     organization: 'Technical Report · Preprint / under revision',
     date: 'Jun 2026',
     context:
-      'Designed and implemented a six-stage RAG architecture in Python and ChromaDB featuring intent-conditioned memory routing and relevance-guided attention reweighting.',
+      'ARGMT: adaptive memory-routing architecture for RAG, technical report, preprint / under revision.',
     href: 'https://github.com/nish-09/ARGMT',
     hrefLabel: 'ARGMT repo',
   },
@@ -74,7 +61,7 @@ export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
     organization: 'Thadomal Shahani Engineering College (TSEC)',
     date: 'Jun 2026 – Jul 2026',
     context:
-      'Co-built ARGMT, a six-stage retrieval-augmented generation architecture with intent-conditioned memory routing, as part of a research team; documented in a technical report.',
+      'Co-built ARGMT, an adaptive memory-routing architecture for RAG, as part of a research team; documented in a technical report.',
     href: 'https://github.com/nish-09/ARGMT',
     hrefLabel: 'ARGMT repo',
   },
@@ -97,6 +84,16 @@ export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
     context:
       'Ranked among the Top 12 teams building and shipping a frontend application inside an 8-hour hackathon sprint.',
     // TODO: Confirm matching GitHub repo or event link for MINITHON 2025.
+  },
+  {
+    index: '07',
+    label: 'Internship',
+    title: 'Frontend Development Intern',
+    organization: 'Suvidha Foundation (NGO)',
+    date: 'Jul 2025 – Aug 2025',
+    context:
+      'Built and shipped responsive frontend interfaces during a two-month NGO internship.',
+    // TODO: Add Suvidha Foundation internship certificate or project link if available.
   },
 ];
 
