@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StorySection } from './StorySection';
 import {
@@ -39,10 +40,15 @@ function formatMonthYear(iso: string) {
 
 export default function Projects() {
   const [selected, setSelected] = useState<PortfolioProject | null>(null);
+  const [previewShot, setPreviewShot] = useState<{
+    title: string;
+    src: string;
+    alt: string;
+  } | null>(null);
   const [activeTag, setActiveTag] = useState<'All' | ProjectDomainTag>('All');
 
   useEffect(() => {
-    if (selected) {
+    if (selected || previewShot) {
       document.body.classList.add('project-modal-open');
     } else {
       document.body.classList.remove('project-modal-open');
@@ -50,16 +56,19 @@ export default function Projects() {
     return () => {
       document.body.classList.remove('project-modal-open');
     };
-  }, [selected]);
+  }, [selected, previewShot]);
 
   useEffect(() => {
-    if (!selected) return;
+    if (!selected && !previewShot) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null);
+      if (e.key === 'Escape') {
+        setSelected(null);
+        setPreviewShot(null);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selected]);
+  }, [selected, previewShot]);
 
   const filteredMore = useMemo(() => {
     if (activeTag === 'All') return MORE_PROJECTS;
@@ -101,12 +110,12 @@ export default function Projects() {
                 className="relative block w-full aspect-[16/9] overflow-hidden bg-white/[0.02] text-left focus-visible:outline-2 focus-visible:outline-amber-400"
                 aria-label={`Inspect ${project.name} details`}
               >
-                <img
+                <Image
                   src={project.image}
-                  alt={`${project.name} preview`}
+                  alt={project.imageAlt}
                   width={1200}
                   height={675}
-                  loading="lazy"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -117,6 +126,11 @@ export default function Projects() {
                   {project.isResearch ? (
                     <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full border border-purple-400/40 bg-purple-500/15 text-purple-200">
                       Research
+                    </span>
+                  ) : null}
+                  {project.userMetric ? (
+                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-full border border-white/25 bg-black/70 text-white/90">
+                      {project.userMetric}
                     </span>
                   ) : null}
                 </div>
@@ -238,16 +252,41 @@ export default function Projects() {
                     >
                       {repo.name}
                     </a>
-                    {repo.liveUrl ? (
-                      <a
-                        href={repo.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] font-mono text-amber-300/90 hover:text-amber-200 shrink-0"
-                      >
-                        Demo ↗
-                      </a>
-                    ) : null}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {repo.image && repo.imageAlt ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewShot({
+                              title: repo.name,
+                              src: repo.image!,
+                              alt: repo.imageAlt!,
+                            })
+                          }
+                          aria-label={`View ${repo.name} live screenshot`}
+                          className="rounded border border-white/15 overflow-hidden hover:border-amber-300/60 transition-colors cursor-pointer"
+                        >
+                          <Image
+                            src={repo.image}
+                            alt={repo.imageAlt}
+                            width={1200}
+                            height={675}
+                            sizes="80px"
+                            className="w-16 aspect-[16/9] object-cover"
+                          />
+                        </button>
+                      ) : null}
+                      {repo.liveUrl ? (
+                        <a
+                          href={repo.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[11px] font-mono text-amber-300/90 hover:text-amber-200 shrink-0"
+                        >
+                          Demo ↗
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
                   <p className="text-xs text-white/60 leading-relaxed line-clamp-2 flex-1">
                     {repo.description}
@@ -295,11 +334,12 @@ export default function Projects() {
                 data-lenis-prevent="true"
               >
                 <div className="relative h-48 sm:h-56 md:h-72 w-full min-w-0 overflow-hidden rounded-t-xl sm:rounded-t-3xl">
-                  <img
+                  <Image
                     src={selected.image}
-                    alt={`${selected.name} preview`}
+                    alt={selected.imageAlt}
                     width={1200}
                     height={675}
+                    sizes="(max-width: 896px) 100vw, 896px"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
@@ -320,6 +360,11 @@ export default function Projects() {
                     <span className="text-xs font-mono tracking-widest text-white/80 bg-black/50 border border-white/15 px-3 py-1 rounded-full">
                       {selected.category} · {selected.date}
                     </span>
+                    {selected.userMetric ? (
+                      <span className="text-xs font-mono text-white/90 bg-black/70 border border-white/25 px-3 py-1 rounded-full">
+                        {selected.userMetric}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
 
@@ -407,6 +452,61 @@ export default function Projects() {
                     ) : null}
                   </div>
                 </div>
+              </div>
+            </motion.div>
+          </>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Live Screenshot Preview Modal (for More Projects captures) */}
+      <AnimatePresence>
+        {previewShot ? (
+          <>
+            <motion.div
+              key="shot-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-lg"
+              onClick={() => setPreviewShot(null)}
+            />
+            <motion.div
+              key="shot-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${previewShot.title} live screenshot preview`}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none"
+            >
+              <div
+                className="relative w-full max-w-4xl rounded-2xl border border-white/20 bg-black/90 p-3 pointer-events-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-3 px-1 pb-2.5">
+                  <p className="text-sm font-mono font-semibold text-white">
+                    {previewShot.title} — Live Screenshot
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewShot(null)}
+                    aria-label="Close screenshot preview"
+                    className="h-8 w-8 rounded-full border border-white/20 bg-black/70 text-white hover:bg-white/15 transition-colors cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <Image
+                  src={previewShot.src}
+                  alt={previewShot.alt}
+                  width={1200}
+                  height={675}
+                  sizes="(max-width: 896px) 100vw, 896px"
+                  className="w-full h-auto rounded-xl border border-white/10"
+                />
               </div>
             </motion.div>
           </>

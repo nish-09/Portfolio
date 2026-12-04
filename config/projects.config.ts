@@ -14,10 +14,11 @@ export interface CuratedProjectOverride {
   highlights: string[];
   tech: string[];
   image?: string;
+  imageAlt?: string;
   liveUrl?: string;
   isResearch?: boolean;
-  /** Optional TODO reminder for unverified metrics or dates; not rendered until supplied. */
-  usersMetricTodo?: string;
+  /** Factual, plain usage note with explicit date when available. */
+  userMetric?: string;
 }
 
 /** Exact display order for the featured proof-of-work section. */
@@ -59,7 +60,9 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Role-scoped dashboards for Relationship Managers, Managers, and Data Stewards',
     ],
     tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS'],
-    image: '/projects/customer360.svg',
+    image: '/projects/customer360.webp',
+    imageAlt:
+      'Architecture diagram of Customer360 showing siloed equity, mutual fund, insurance, and loan CSV ingestion flowing into probabilistic entity resolution, PostgreSQL golden profiles, and role-scoped portals',
   },
   MarksWala: {
     repoName: 'MarksWala',
@@ -80,7 +83,9 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Course-scoped Qdrant retrieval and rubric-bounded scoring signals for every criterion',
     ],
     tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'Qdrant', 'Redis', 'Gemini'],
-    image: '/projects/markswala.svg',
+    image: '/projects/markswala.webp',
+    imageAlt:
+      'Pipeline diagram of MarksWala showing scanned OCR extraction, Qdrant course RAG, Gemini draft scoring, teacher override review (~3 min to ~1 min per sheet), and PostgreSQL immutability triggers',
   },
   Liftr: {
     repoName: 'Liftr',
@@ -109,12 +114,13 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Zustand',
       'Recharts',
     ],
-    image: '/projects/liftr.svg',
+    image: '/projects/liftr.webp',
+    imageAlt:
+      'Architecture and flow diagram of Liftr illustrating workout logging, double progression engine, 15-muscle SVG heatmap, IndexedDB offline cache, and Drizzle/Supabase persistence',
     // GitHub homepage https://liftr-pi.vercel.app currently returns HTTP 404 (DEPLOYMENT_NOT_FOUND).
-    // TODO: Supply the active production deployment URL once confirmed.
+    // TODO: Supply the active production deployment URL once redeployed.
     liveUrl: '',
-    // TODO: Add verified user count and snapshot date once confirmed (e.g. "X active users as of YYYY-MM").
-    usersMetricTodo: 'TODO: Add verified user count and snapshot date.',
+    userMetric: '5 users as of Dec 2026',
   },
   ARGMT: {
     repoName: 'ARGMT',
@@ -135,7 +141,9 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Feedback analyzer and periodic consolidation engine for memory decay and promotion',
     ],
     tech: ['Python', 'FastAPI', 'LangGraph', 'ChromaDB', 'PyTorch', 'React'],
-    image: '/projects/argmt.svg',
+    image: '/projects/argmt.webp',
+    imageAlt:
+      'Architecture diagram of ARGMT detailing query understanding, intent-conditioned STM/LTM memory routing, hybrid BM25 and ChromaDB MMR scoring, token-budget context building, and background consolidation',
     isResearch: true,
   },
   DentxAi: {
@@ -157,7 +165,9 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Side-by-side comparison between healthy tooth reference imagery and uploaded scans',
     ],
     tech: ['Python', 'YOLOv8', 'Ultralytics', 'FastAPI', 'React'],
-    image: '/projects/dentxai.svg',
+    image: '/projects/dentxai.webp',
+    imageAlt:
+      'Inference flow diagram of DentXAI mapping React upload scans through FastAPI POST /predict and YOLOv8 detection (Tooth, Caries, Cavity, Crack) to severity assessment and healthy reference pairing',
   },
   'Hemratan-Apartment-Manager': {
     repoName: 'Hemratan-Apartment-Manager',
@@ -178,7 +188,9 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Maintenance billing, complaint escalation, and delivery tracking guarded by RLS',
     ],
     tech: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
-    image: '/projects/hemratan.svg',
+    image: '/projects/hemratan.webp',
+    imageAlt:
+      'Architecture diagram of Hemratan Apartment Manager connecting four role portals through Next.js App Router API guards to OTP visitor workflows, complaints, billing, and Supabase PostgreSQL RLS',
   },
 };
 
@@ -187,6 +199,8 @@ export interface NonFeaturedOverride {
   description: string;
   domainTags: ProjectDomainTag[];
   liveUrl?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 export const NON_FEATURED_OVERRIDES: Record<string, NonFeaturedOverride> = {
@@ -196,6 +210,9 @@ export const NON_FEATURED_OVERRIDES: Record<string, NonFeaturedOverride> = {
       'Anti-proxy college attendance platform using 5-second HMAC-signed rotating QR tokens over WebSockets, single-session locks, and 60-minute cooldowns.',
     domainTags: ['Full-stack'],
     liveUrl: 'https://proxy-buster.vercel.app',
+    image: '/projects/proxy-busters.webp',
+    imageAlt:
+      'Live screenshot of the Proxy Busters sign-in page showing the college email authentication card and branding',
   },
   'Six-Fingers': {
     name: 'Six-Fingers',
@@ -203,6 +220,9 @@ export const NON_FEATURED_OVERRIDES: Record<string, NonFeaturedOverride> = {
       'Real-time multiplayer Hand Cricket over WebRTC video using MediaPipe 21-landmark hand tracking and server-authoritative FastAPI WebSockets.',
     domainTags: ['AI/ML', 'Full-stack'],
     liveUrl: 'https://six-fingers.vercel.app',
+    image: '/projects/six-fingers.webp',
+    imageAlt:
+      'Live screenshot of the Six Fingers multiplayer hand cricket arena featuring matchmaking and match room controls',
   },
   'Minithon-2026': {
     name: 'NEXA (Minithon 2026)',

@@ -26,8 +26,10 @@ export interface PortfolioProject {
   highlights: string[];
   tech: string[];
   image: string;
+  imageAlt: string;
   githubUrl: string;
   liveUrl?: string;
+  userMetric?: string;
   stars: number;
   forks: number;
   language: string | null;
@@ -46,6 +48,8 @@ export interface MoreProjectItem {
   updatedAt: string;
   githubUrl: string;
   liveUrl?: string;
+  image?: string;
+  imageAlt?: string;
   domainTags: ProjectDomainTag[];
 }
 
@@ -100,12 +104,14 @@ export function getFeaturedProjects(): PortfolioProject[] {
       solution: config.solution,
       highlights: config.highlights,
       tech: config.tech,
-      image: config.image ?? '/projects/argmt.svg',
+      image: config.image ?? '/projects/argmt.webp',
+      imageAlt: config.imageAlt ?? `${config.name ?? repo?.name ?? repoKey} architecture overview`,
       githubUrl: repo?.html_url ?? `https://github.com/nish-09/${repoKey}`,
       liveUrl:
         config.liveUrl !== undefined
           ? config.liveUrl || undefined
           : repo?.homepage ?? undefined,
+      userMetric: config.userMetric,
       stars: repo?.stargazers_count ?? 0,
       forks: repo?.forks_count ?? 0,
       language: repo?.language ?? null,
@@ -141,6 +147,8 @@ export function getMoreProjects(): MoreProjectItem[] {
         updatedAt: repo.updated_at,
         githubUrl: repo.html_url,
         liveUrl: override?.liveUrl ?? repo.homepage ?? undefined,
+        image: override?.image,
+        imageAlt: override?.imageAlt,
         domainTags: override?.domainTags ?? inferDomainTags(repo),
       };
     })
