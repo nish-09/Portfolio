@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
   leetcodeUsername: 'Nish_Parikh',
   email: 'nishit.parikh9@gmail.com',
   location: 'Mumbai, India',
-  resumeHref: '/resume.pdf',
+  resumeHref: '/resume.pdf?v=2026-12-04',
   resumeFilename: 'Nishit_Parikh_Resume.pdf',
   hero: {
     tagline: 'AI & Data Science · Full-Stack Systems',
