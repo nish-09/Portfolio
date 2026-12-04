@@ -102,7 +102,10 @@ export function getFeaturedProjects(): PortfolioProject[] {
       tech: config.tech,
       image: config.image ?? '/projects/argmt.svg',
       githubUrl: repo?.html_url ?? `https://github.com/nish-09/${repoKey}`,
-      liveUrl: config.liveUrl ?? repo?.homepage ?? undefined,
+      liveUrl:
+        config.liveUrl !== undefined
+          ? config.liveUrl || undefined
+          : repo?.homepage ?? undefined,
       stars: repo?.stargazers_count ?? 0,
       forks: repo?.forks_count ?? 0,
       language: repo?.language ?? null,

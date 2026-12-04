@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" fill="none">
+  <rect width="1200" height="675" fill="#07070b"/>
+  <defs>
+    <radialGradient id="g" cx="75%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#8957DC" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#07070b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#g)"/>
+  <rect x="48" y="48" width="1104" height="579" rx="24" stroke="rgba(255,255,255,0.12)" fill="rgba(255,255,255,0.02)"/>
+  <circle cx="88" cy="88" r="7" fill="#8957DC" fill-opacity="0.9"/>
+  <circle cx="114" cy="88" r="7" fill="rgba(255,255,255,0.2)"/>
+  <circle cx="140" cy="88" r="7" fill="rgba(255,255,255,0.12)"/>
+  <text x="88" y="210" fill="#a855f7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" letter-spacing="4">FITNESS · FULL-STACK TRACKER</text>
+  <text x="88" y="305" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="76" font-weight="800">Liftr</text>
+  <rect x="88" y="345" width="96" height="4" rx="2" fill="#8957DC"/>
+  <text x="88" y="410" fill="rgba(255,255,255,0.68)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24">Next.js · TypeScript · Drizzle ORM · Supabase · IndexedDB</text>
+  <rect x="88" y="510" width="350" height="44" rx="22" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.15)"/>
+  <text x="116" y="538" fill="rgba(255,255,255,0.55)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">Screenshot placeholder · capture pending</text>
+</svg>

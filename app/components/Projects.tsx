@@ -84,18 +84,16 @@ export default function Projects() {
             Selected <span className="text-amber-400">Projects</span>
           </h2>
           <p className="text-white/60 text-sm sm:text-base md:text-lg max-w-2xl mx-auto">
-            Seven featured builds spanning memory-routed AI, computer vision, and full-stack systems — plus {MORE_PROJECTS.length} public repositories below.
+            {FEATURED_PROJECTS.length} featured builds spanning full-stack platforms, memory-routed AI, and computer vision — plus {MORE_PROJECTS.length} public repositories below.
           </p>
         </div>
 
         {/* Featured Projects Grid (exact curated order) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {FEATURED_PROJECTS.map((project, idx) => (
+          {FEATURED_PROJECTS.map((project) => (
             <article
               key={project.id}
-              className={`group flex flex-col rounded-2xl border border-white/12 bg-black/70 overflow-hidden transition-all duration-300 hover:border-amber-400/40 hover:-translate-y-1 ${
-                idx === 0 ? 'md:col-span-2 lg:col-span-2' : ''
-              }`}
+              className="group flex flex-col rounded-2xl border border-white/12 bg-black/70 overflow-hidden transition-all duration-300 hover:border-amber-400/40 hover:-translate-y-1"
             >
               <button
                 type="button"

@@ -16,17 +16,18 @@ export interface CuratedProjectOverride {
   image?: string;
   liveUrl?: string;
   isResearch?: boolean;
+  /** Optional TODO reminder for unverified metrics or dates; not rendered until supplied. */
+  usersMetricTodo?: string;
 }
 
 /** Exact display order for the featured proof-of-work section. */
 export const FEATURED_REPO_ORDER = [
+  'Customer360',
+  'MarksWala',
+  'Liftr',
   'ARGMT',
   'DentxAi',
-  'Customer360',
-  'ProxyBuster',
-  'MarksWala',
   'Hemratan-Apartment-Manager',
-  'Six-Fingers',
 ] as const;
 
 /** Repos excluded from the "More projects" grid (empty, profile, self, or superseded stubs). */
@@ -39,6 +40,82 @@ export const EXCLUDED_REPOS = new Set<string>([
 ]);
 
 export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = {
+  Customer360: {
+    repoName: 'Customer360',
+    name: 'Customer360',
+    status: 'Completed',
+    date: '2026',
+    category: 'FinTech · Full-Stack',
+    domainTags: ['Full-stack'],
+    problemStatement:
+      'Financial customer records are fragmented across equity, mutual fund, insurance, and loan systems without unified lineage or cross-sell visibility.',
+    description:
+      'Financial Customer 360 platform using probabilistic entity and conflict resolution to reconcile siloed customer records into a unified profile and generate explainable cross-sell recommendations.',
+    solution:
+      'Built with Next.js, TypeScript, Prisma, PostgreSQL, and HS256 JWT role-based access control to match records across product systems, resolve attribute conflicts, and surface traceable cross-sell recommendations.',
+    highlights: [
+      'Probabilistic entity resolution and attribute conflict handling across siloed product datasets',
+      'Explainable cross-sell recommendation rules with transparent trigger reasoning',
+      'Role-scoped dashboards for Relationship Managers, Managers, and Data Stewards',
+    ],
+    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS'],
+    image: '/projects/customer360.svg',
+  },
+  MarksWala: {
+    repoName: 'MarksWala',
+    name: 'MarksWala',
+    status: 'Completed',
+    date: '2026',
+    category: 'EdTech · AI Evaluation',
+    domainTags: ['AI/ML', 'Full-stack'],
+    problemStatement:
+      'Evaluating handwritten answer sheets by hand is slow, while naive LLM graders risk silent score tampering.',
+    description:
+      'AI-assisted evaluation pipeline for handwritten answer sheets with a human-in-the-loop workflow for teachers to review and finalise marks, reducing per-sheet grading time from approx. 3 minutes to 1 minute.',
+    solution:
+      'Architected Next.js, FastAPI, PostgreSQL immutability triggers, Redis/Dramatiq workers, Qdrant vector search, and Gemini evaluation drafts so every rubric adjustment remains auditable by the teacher.',
+    highlights: [
+      'Reduces per-sheet grading time from approx. 3 minutes to 1 minute with human-in-the-loop sign-off',
+      'PostgreSQL triggers enforce immutable OCR records, frozen approved rubrics, and append-only teacher overrides',
+      'Course-scoped Qdrant retrieval and rubric-bounded scoring signals for every criterion',
+    ],
+    tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'Qdrant', 'Redis', 'Gemini'],
+    image: '/projects/markswala.svg',
+  },
+  Liftr: {
+    repoName: 'Liftr',
+    name: 'Liftr',
+    status: 'Completed',
+    date: '2026',
+    category: 'Fitness · Full-Stack',
+    domainTags: ['Full-stack'],
+    problemStatement:
+      'Strength tracking apps rarely unify live progressive-overload guidance, anatomical muscle-volume coverage, and offline gym resilience.',
+    description:
+      'Multi-user fitness tracking platform combining live workout logging, a rule-based double progression engine, dynamic body metrics, 15-muscle SVG heatmaps, and offline IndexedDB workout recovery.',
+    solution:
+      'Engineered with Next.js App Router, React, TypeScript, Drizzle ORM, Supabase PostgreSQL with Row-Level Security, Zustand state stores, Recharts analytics, and IndexedDB offline sync plus JSON/CSV import-export.',
+    highlights: [
+      'Rule-based double progression engine (+1 rep increments, +2.5 kg step-ups, and Epley 1RM calculations)',
+      '15-muscle anterior/posterior SVG heatmap tracking hypertrophic working-set coverage',
+      'Offline IndexedDB active-workout persistence paired with multi-day split plan building and background rest timers',
+    ],
+    tech: [
+      'Next.js',
+      'TypeScript',
+      'Drizzle ORM',
+      'Supabase',
+      'PostgreSQL',
+      'Zustand',
+      'Recharts',
+    ],
+    image: '/projects/liftr.svg',
+    // GitHub homepage https://liftr-pi.vercel.app currently returns HTTP 404 (DEPLOYMENT_NOT_FOUND).
+    // TODO: Supply the active production deployment URL once confirmed.
+    liveUrl: '',
+    // TODO: Add verified user count and snapshot date once confirmed (e.g. "X active users as of YYYY-MM").
+    usersMetricTodo: 'TODO: Add verified user count and snapshot date.',
+  },
   ARGMT: {
     repoName: 'ARGMT',
     name: 'ARGMT',
@@ -47,15 +124,15 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
     category: 'Research · Long-Context & Memory',
     domainTags: ['AI/ML'],
     problemStatement:
-      'Fixed top-k RAG retrieves redundant chunks and misses multi-turn context across long conversations.',
+      'Fixed top-k RAG retrieves noisy chunks on simple queries and misses multi-turn dependencies across long conversations.',
     description:
-      'Adaptive Relevance-Guided Memory Transformer (LocalMemoryAI): a local-first, LangGraph-orchestrated memory router combining STM/LTM routing, hybrid vector + BM25 retrieval, adaptive relevance scoring, and MMR re-ranking.',
+      'Adaptive Relevance-Guided Memory Transformer (LocalMemoryAI): a local-first, LangGraph-orchestrated memory router combining STM/LTM routing, hybrid semantic + BM25 retrieval, relevance scoring, and MMR re-ranking.',
     solution:
-      'Built a 9-stage memory pipeline with learned/rule-based routing, dynamic depth control, multi-factor relevance scoring (semantic, recency, importance, frequency), and periodic STM-to-LTM consolidation.',
+      'Built a multi-stage adaptive memory pipeline with intent-conditioned routing, dynamic retrieval depth control, multi-factor relevance scoring (semantic, recency, importance, frequency), and periodic STM-to-LTM consolidation.',
     highlights: [
-      'Intent & coreference-aware memory routing (STM, LTM, or skip retrieval)',
+      'Intent & coreference-aware memory routing across STM, LTM, external stores, or zero-retrieval skip',
       'Hybrid ChromaDB semantic + BM25 retrieval with MMR diversity re-ranking',
-      'Feedback analyzer and periodic consolidation engine for memory decay/promotion',
+      'Feedback analyzer and periodic consolidation engine for memory decay and promotion',
     ],
     tech: ['Python', 'FastAPI', 'LangGraph', 'ChromaDB', 'PyTorch', 'React'],
     image: '/projects/argmt.svg',
@@ -76,75 +153,11 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Trained YOLOv8 on dental X-ray imagery and exposed a FastAPI /predict inference backend paired with a drag-and-drop React diagnostic dashboard.',
     highlights: [
       'YOLOv8 detection across 4 classes (Tooth, Caries, Cavity, Crack)',
-      'Confidence scores, Low/Medium/High severity estimation, and oral care guidance',
-      'Side-by-side comparison between healthy tooth references and uploaded scans',
+      'Low/Medium/High severity estimation and plain-language oral care guidance',
+      'Side-by-side comparison between healthy tooth reference imagery and uploaded scans',
     ],
     tech: ['Python', 'YOLOv8', 'Ultralytics', 'FastAPI', 'React'],
     image: '/projects/dentxai.svg',
-  },
-  Customer360: {
-    repoName: 'Customer360',
-    name: 'Customer360',
-    status: 'Completed',
-    date: '2026',
-    category: 'FinTech · Full-Stack',
-    domainTags: ['Full-stack'],
-    problemStatement:
-      'Wealth-management client data is fragmented across equity, mutual fund, insurance, and loan systems.',
-    description:
-      'Wealth-management Customer 360 and Opportunity Engine (Codeissance PS-04) that reconciles siloed holdings into a single golden customer identity and surfaces ranked product opportunities.',
-    solution:
-      'Built with Next.js 16, Prisma 7, PostgreSQL, and HS256 JWT RBAC for RMs, Managers, and Admins with PAN-based identity resolution and an auditable rule engine.',
-    highlights: [
-      'Unified 360° profile merging equity, MF, insurance, and loan records',
-      'Configurable, auditable opportunity rules (e.g., SIP and Term Insurance triggers)',
-      'Role-scoped views for Relationship Managers, Managers, and Data Stewards',
-    ],
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS'],
-    image: '/projects/customer360.svg',
-  },
-  ProxyBuster: {
-    repoName: 'ProxyBuster',
-    name: 'Proxy Busters',
-    status: 'Completed',
-    date: '2026',
-    category: 'Security · Full-Stack',
-    domainTags: ['Full-stack'],
-    problemStatement:
-      'Static classroom attendance QR codes are trivially bypassed with forwarded screenshots and shared logins.',
-    description:
-      'Anti-proxy college attendance platform enforcing 5-second HMAC-signed rotating QR tokens over WebSockets, single active sessions, and server-side anomaly flagging without GPS or facial recognition.',
-    solution:
-      'Paired a Next.js App Router frontend (in-browser QR scan/render) with FastAPI, PostgreSQL, WebSocket session rooms, a 60-minute logout cooldown, and optional Isolation Forest anomaly scoring.',
-    highlights: [
-      '5s HMAC-signed rotating QR tokens (default in backend config) broadcast via WebSockets',
-      'Single-session enforcement + 60-minute voluntary logout cooldown',
-      'Audited manual-override flow for professors and ML anomaly flags',
-    ],
-    tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'WebSockets', 'scikit-learn'],
-    image: '/projects/proxy-busters.svg',
-    liveUrl: 'https://proxy-buster.vercel.app',
-  },
-  MarksWala: {
-    repoName: 'MarksWala',
-    name: 'MarksWala',
-    status: 'Completed',
-    date: '2026',
-    category: 'EdTech · AI Evaluation',
-    domainTags: ['AI/ML', 'Full-stack'],
-    problemStatement:
-      'Evaluating handwritten university answer sheets by hand is slow, while naive LLM graders risk silent score tampering.',
-    description:
-      'AI-assisted handwritten answer-sheet evaluation platform where Gemini drafts criterion judgments against frozen rubrics while PostgreSQL triggers and teacher reviews guarantee the teacher always has the final say.',
-    solution:
-      'Architected Next.js + FastAPI + PostgreSQL (immutability triggers) + Dramatiq/Redis + Qdrant (course-scoped RAG) so every mark traces cleanly back to the scanned page and rubric.',
-    highlights: [
-      'AI never sets final marks; backend enforces rubric bounds and computes totals',
-      'PostgreSQL triggers protect original OCR, AI evaluations, and teacher overrides',
-      'Separate OCR, mapping, retrieval, and evaluation confidence signals',
-    ],
-    tech: ['Next.js', 'FastAPI', 'PostgreSQL', 'Qdrant', 'Redis', 'Gemini'],
-    image: '/projects/markswala.svg',
   },
   'Hemratan-Apartment-Manager': {
     repoName: 'Hemratan-Apartment-Manager',
@@ -156,38 +169,16 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
     problemStatement:
       'Housing societies still juggle paper visitor registers, WhatsApp complaint threads, and manual billing spreadsheets.',
     description:
-      'Multi-role residential society management SaaS (~100 flats, 4 dedicated portals) replacing manual visitor logs, complaint tracking, parking slots, and maintenance billing.',
+      'Multi-role residential society management SaaS (4 dedicated portals) replacing manual visitor logs, complaint tracking, parking slots, and maintenance billing.',
     solution:
-      'Built on Next.js App Router, React 19, strict TypeScript, and Supabase PostgreSQL with Row-Level Security, 6-digit OTP visitor verification, and integer-paise billing snapshots.',
+      'Built on Next.js App Router, React 19, strict TypeScript, and Supabase PostgreSQL with Row-Level Security, 6-digit OTP visitor verification, and maintenance billing workflows.',
     highlights: [
       'Four role portals: Resident, Security Guard, Managing Committee, and Super Admin',
       'OTP + intercom visitor onboarding, parking slots, and staff attendance',
-      'Hybrid maintenance billing in integer paise with immutable snapshots and RLS',
+      'Maintenance billing, complaint escalation, and delivery tracking guarded by RLS',
     ],
     tech: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
     image: '/projects/hemratan.svg',
-  },
-  'Six-Fingers': {
-    repoName: 'Six-Fingers',
-    name: 'Six-Fingers',
-    status: 'Completed',
-    date: '2026',
-    category: 'Computer Vision · Realtime',
-    domainTags: ['AI/ML', 'Full-stack'],
-    problemStatement:
-      'Online hand-cricket loses face-to-face spontaneity when players cannot verify live hand gestures fairly before reveal.',
-    description:
-      'Real-time multiplayer Hand Cricket over WebRTC video using MediaPipe 21-landmark hand tracking, a server-authoritative FastAPI WebSocket engine, and fair-play privacy shields during turn selection.',
-    solution:
-      'Combined client-side MediaPipe finger-counting (1–6) and WebRTC peer video with server-locked turns, procedural Web Audio SFX, and 4-language commentary (EN, HI, MR, GU).',
-    highlights: [
-      'In-browser MediaPipe 21-landmark gesture recognition (1–6) + keypad fallback',
-      'Server-locked secret moves with fair-play privacy shield over WebRTC video',
-      'Synthesized Web Audio SFX + spoken multilingual commentary',
-    ],
-    tech: ['Next.js', 'FastAPI', 'WebRTC', 'MediaPipe', 'WebSockets'],
-    image: '/projects/six-fingers.svg',
-    liveUrl: 'https://six-fingers.vercel.app',
   },
 };
 
@@ -199,12 +190,19 @@ export interface NonFeaturedOverride {
 }
 
 export const NON_FEATURED_OVERRIDES: Record<string, NonFeaturedOverride> = {
-  Liftr: {
-    name: 'Liftr',
+  ProxyBuster: {
+    name: 'Proxy Busters',
     description:
-      'Progressive-overload fitness tracking web app built with Next.js, TypeScript, Drizzle, and Supabase.',
+      'Anti-proxy college attendance platform using 5-second HMAC-signed rotating QR tokens over WebSockets, single-session locks, and 60-minute cooldowns.',
     domainTags: ['Full-stack'],
-    liveUrl: 'https://liftr-pi.vercel.app',
+    liveUrl: 'https://proxy-buster.vercel.app',
+  },
+  'Six-Fingers': {
+    name: 'Six-Fingers',
+    description:
+      'Real-time multiplayer Hand Cricket over WebRTC video using MediaPipe 21-landmark hand tracking and server-authoritative FastAPI WebSockets.',
+    domainTags: ['AI/ML', 'Full-stack'],
+    liveUrl: 'https://six-fingers.vercel.app',
   },
   'Minithon-2026': {
     name: 'NEXA (Minithon 2026)',
