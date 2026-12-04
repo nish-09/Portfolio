@@ -52,7 +52,11 @@ export const ALL_SKILLS: SkillItem[] = [
   { label: 'WordPress', category: 'Backend', color: '#21759B' },
 
   { label: 'MongoDB', category: 'Database', color: '#47A248' },
+  { label: 'PostgreSQL', category: 'Database', color: '#336791' },
   { label: 'MySQL', category: 'Database', color: '#4479A1' },
+  { label: 'Redis', category: 'Database', color: '#DC382D' },
+  { label: 'ChromaDB', category: 'Database', color: '#FF6B35' },
+  { label: 'Qdrant', category: 'Database', color: '#DC244C' },
 
   { label: 'NumPy', category: 'AI / ML', color: '#4DABCF' },
   { label: 'Pandas', category: 'AI / ML', color: '#150458' },
@@ -60,6 +64,10 @@ export const ALL_SKILLS: SkillItem[] = [
   { label: 'PyTorch', category: 'AI / ML', color: '#EE4C2C' },
   { label: 'TensorFlow', category: 'AI / ML', color: '#FF6F00' },
   { label: 'Keras', category: 'AI / ML', color: '#D00000' },
+  { label: 'RAG', category: 'AI / ML', color: '#A855F7' },
+  { label: 'Gemini', category: 'AI / ML', color: '#4285F4' },
+  { label: 'Ollama', category: 'AI / ML', color: '#ffffff' },
+  { label: 'HuggingFace', category: 'AI / ML', color: '#FFD21E' },
 
   { label: 'Docker', category: 'Cloud / DevOps', color: '#2496ED' },
   { label: 'AWS', category: 'Cloud / DevOps', color: '#FF9900' },

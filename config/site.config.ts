@@ -12,28 +12,36 @@ export const SITE_CONFIG = {
   githubUsername: 'nish-09',
   leetcodeUsername: 'Nish_Parikh',
   email: 'nishit.parikh9@gmail.com',
-  location: 'Mumbai, India',
+  location: 'Mumbai, Maharashtra, India',
   resumeHref: '/resume.pdf?v=2026-12-04',
   resumeFilename: 'Nishit_Parikh_Resume.pdf',
+  education: {
+    degree: 'B.E. in Artificial Intelligence & Data Science',
+    institution: 'Thadomal Shahani Engineering College, University of Mumbai',
+    period: '2024 – 2028',
+    cgpa: '8.65',
+  },
   hero: {
     tagline: 'AI & Data Science · Full-Stack Systems',
     roleLines: [
-      'Building memory-routed AI systems and production web apps.',
-      'B.E. AI & Data Science at TSEC, Mumbai.',
+      'Building RAG systems, LLM applications, and full-stack platforms.',
+      'B.E. AI & Data Science at TSEC, Mumbai (CGPA 8.65).',
     ],
     statusLine: 'Now: President @ Rotaract TSEC · Building ARGMT',
   },
   about: {
     // DRAFT FOR REVIEW — edit these paragraphs directly before removing this comment.
+    // TODO (conflict with previous resume): Suvidha Foundation (Jul–Aug 2025) and DentXAI
+    // wording are omitted here until you confirm which version (new resume vs code) to display.
     paragraphs: [
-      "I'm a B.E. AI & Data Science undergraduate at Thadomal Shahani Engineering College (TSEC), Mumbai, building end-to-end systems where applied ML meets production web software.",
-      'Recent builds span Next.js, TypeScript, FastAPI, PostgreSQL, and PyTorch/LangGraph — from anti-proxy rotating-QR attendance and dental X-ray screening to rubric-locked answer evaluation and adaptive LLM memory routing.',
-      'Previously a Frontend Development Intern at Suvidha Foundation (NGO) and Joint Secretary at Rotaract Club of TSEC; currently serving as President of Rotaract Club of TSEC while expanding ARGMT.',
+      "I'm a B.E. Artificial Intelligence & Data Science student at Thadomal Shahani Engineering College (TSEC), University of Mumbai (2024–2028, CGPA 8.65), building retrieval-augmented generation (RAG) systems, LLM applications, and full-stack platforms.",
+      'I work primarily with Python, TypeScript, FastAPI, Next.js, PostgreSQL, and vector stores like ChromaDB and Qdrant — across builds including Customer360, MarksWala, Hemratan Apartment Manager, and ARGMT.',
+      'I lead a 100+ member team as President of the Rotaract Club of TSEC (previously Joint Secretary and General Body Member) and completed a Research Internship at TSEC (Jun–Jul 2026) co-building ARGMT.',
     ],
     tags: [
-      'Applied AI & ML',
+      'RAG & LLM Systems',
       'Full-Stack Engineering',
-      'Computer Vision & RAG',
+      'Python · FastAPI · Next.js',
     ],
   },
   contact: {

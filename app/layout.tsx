@@ -71,6 +71,10 @@ const PERSON_JSON_LD = {
     addressLocality: "Mumbai",
     addressCountry: "IN",
   },
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: SITE_CONFIG.education.institution,
+  },
   sameAs: SOCIAL_LINKS.map((item) => item.href).filter(
     (href): href is string => Boolean(href && href.startsWith("https://")),
   ),
