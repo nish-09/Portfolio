@@ -155,7 +155,30 @@
   line-height: 1.7;
   letter-spacing: 0.025em;
   font-family: var(--font-bruno), 'Bruno Ace SC', sans-serif;
-  max-width: 40ch;
+  max-width: 44ch;
+}
+
+.statusLine {
+  margin-top: clamp(0.75rem, 1.8dvh, 1.25rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: clamp(0.68rem, 1.05vw, 0.8rem);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 195, 95, 0.95);
+  flex-shrink: 0;
 }
 
 /* ─── Scroll indicator ───────────────────────────────────────────────────── */

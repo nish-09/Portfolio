@@ -1,39 +1,42 @@
 export interface AchievementItem {
-  icon: string;
+  index: string;
+  label: string;
   title: string;
   description: string;
-  image: string;
+  meta: string;
 }
 
 export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
   {
-    icon: '🌟',
-    title: 'Open Source Contributor',
-    description: 'Contributed to multiple repositories across the ecosystem',
-    image: 'https://picsum.photos/seed/opensource/800/600?grayscale',
+    index: '01',
+    label: 'Hackathon',
+    title: 'Codeissance 2026 — 4th of 40 (Industry)',
+    description:
+      'Placed 4th out of 40 teams in the Industry domain (only TSEC team in that domain), shipping Customer360 for wealth-management data reconciliation.',
+    meta: '2026 · PS-04 Industry Track',
   },
   {
-    icon: '🧠',
-    title: '500+ LeetCode Problems',
-    description: 'Solved 500+ algorithm and data-structure challenges',
-    image: 'https://picsum.photos/seed/leetcode/800/600?grayscale',
+    index: '02',
+    label: 'Leadership',
+    title: 'President · Rotaract Club of TSEC',
+    description:
+      'Leading club operations, community initiatives, and cross-team execution after previously serving as Joint Secretary.',
+    meta: 'Rotaract TSEC · Current',
   },
   {
-    icon: '🏆',
-    title: 'Hackathon Winner',
-    description: '1st place at a competitive hackathon build sprint',
-    image: 'https://picsum.photos/seed/hackathon/800/600?grayscale',
+    index: '03',
+    label: 'Experience',
+    title: 'Frontend Development Intern · Suvidha Foundation (NGO)',
+    description:
+      'Built and shipped responsive frontend interfaces and web deliverables during the two-month NGO internship.',
+    meta: 'Jul 2025 – Aug 2025',
   },
   {
-    icon: '⚔️',
-    title: 'GitHub Knight Badge',
-    description: 'Top 5% active contributor on competitive platforms',
-    image: 'https://picsum.photos/seed/github/800/600?grayscale',
-  },
-  {
-    icon: '💻',
-    title: 'Full-Stack Developer',
-    description: 'Built end-to-end web applications from UI to deployment',
-    image: 'https://picsum.photos/seed/fullstack/800/600?grayscale',
+    index: '04',
+    label: 'Research',
+    title: 'Research Intern · [TODO: Host Organisation]',
+    description:
+      'Applied AI systems research engagement focused on long-context workflows and evaluation.',
+    meta: 'Jun 2026 – Jul 2026 · TODO: confirm host org',
   },
 ];

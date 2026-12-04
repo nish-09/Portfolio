@@ -34,7 +34,7 @@ export default function Home() {
 
         <StorySection id="stats" aria-labelledby="stats-heading" className={statsSectionClassName}>
           <GitHubStats />
-          <LeetCodeDossier />
+          {FEATURE_FLAGS.showLeetCode ? <LeetCodeDossier /> : null}
           <Achievements />
         </StorySection>
 

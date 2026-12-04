@@ -133,6 +133,9 @@ export default function AboutMe() {
           className="max-w-7xl w-full min-w-0 mx-auto flex flex-col md:flex-row items-center gap-8 sm:gap-10 md:gap-12 min-h-0 md:min-h-[600px]"
         >
           <div ref={textRef} className="w-full min-w-0 md:w-1/2 z-10 order-2 md:order-none">
+            <p className="text-xs sm:text-sm font-mono tracking-[0.22em] text-white/55 uppercase mb-2 text-center md:text-left">
+              01 · About
+            </p>
             <h2
               id="about-heading"
               className="text-4xl sm:text-5xl md:text-7xl xl:text-8xl font-bold text-white mb-4 sm:mb-6 tracking-tight text-center md:text-left"

@@ -330,7 +330,7 @@ export default function GitHubStats() {
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3"
             >
-              Open Source Activity
+              04 · Proof of Work
             </motion.p>
             <motion.h2
               id="stats-heading"
@@ -347,9 +347,9 @@ export default function GitHubStats() {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.15 }}
-              className="text-white/50 mt-3 sm:mt-4 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2"
+              className="text-white/55 mt-3 sm:mt-4 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2"
             >
-              A live snapshot of my open-source contributions and activity
+              Public repository metrics, language distribution, and commit telemetry synced from GitHub
             </motion.p>
           </div>
 

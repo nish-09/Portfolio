@@ -1,76 +1,543 @@
 {
   "username": "nish-09",
-  "fetchedAt": "2026-12-03T09:05:00.000Z",
+  "fetchedAt": "2026-12-04T06:34:27.108Z",
   "publicRepos": 31,
   "totalStars": 1,
   "totalForks": 1,
   "topRepos": [
     {
-      "id": 1015,
+      "id": 1228909688,
       "name": "CoverMe",
       "description": null,
       "html_url": "https://github.com/nish-09/CoverMe",
+      "homepage": "https://coverme-excuse-generator.vercel.app",
       "stargazers_count": 1,
       "forks_count": 0,
       "language": "CSS",
-      "updated_at": "2026-05-10T00:00:00Z",
-      "topics": []
+      "updated_at": "2026-05-10T07:53:20Z",
+      "topics": [],
+      "fork": false,
+      "size": 79
     },
     {
-      "id": 1001,
+      "id": 1341362460,
       "name": "Customer360",
       "description": null,
       "html_url": "https://github.com/nish-09/Customer360",
+      "homepage": null,
       "stargazers_count": 0,
       "forks_count": 0,
       "language": "Python",
-      "updated_at": "2026-11-24T00:00:00Z",
-      "topics": []
+      "updated_at": "2026-11-24T19:46:38Z",
+      "topics": [],
+      "fork": false,
+      "size": 104665
     },
     {
-      "id": 1002,
+      "id": 1470144367,
       "name": "Liftr",
       "description": null,
       "html_url": "https://github.com/nish-09/Liftr",
+      "homepage": "https://liftr-pi.vercel.app",
       "stargazers_count": 0,
       "forks_count": 0,
       "language": "TypeScript",
-      "updated_at": "2026-11-24T00:00:00Z",
-      "topics": []
+      "updated_at": "2026-11-24T19:13:06Z",
+      "topics": [],
+      "fork": false,
+      "size": 902
     },
     {
-      "id": 1004,
+      "id": 1450077439,
+      "name": "Happy-Diwali",
+      "description": null,
+      "html_url": "https://github.com/nish-09/Happy-Diwali",
+      "homepage": "https://happy-diwali-brown.vercel.app",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "TypeScript",
+      "updated_at": "2026-11-08T08:04:20Z",
+      "topics": [],
+      "fork": false,
+      "size": 388
+    },
+    {
+      "id": 1442628901,
       "name": "Hemratan-Apartment-Manager",
       "description": null,
       "html_url": "https://github.com/nish-09/Hemratan-Apartment-Manager",
+      "homepage": null,
       "stargazers_count": 0,
       "forks_count": 0,
       "language": "TypeScript",
-      "updated_at": "2026-11-02T00:00:00Z",
-      "topics": []
+      "updated_at": "2026-11-02T13:30:23Z",
+      "topics": [],
+      "fork": false,
+      "size": 442
     },
     {
-      "id": 1005,
+      "id": 1424295082,
       "name": "Six-Fingers",
       "description": null,
       "html_url": "https://github.com/nish-09/Six-Fingers",
+      "homepage": "https://six-fingers.vercel.app",
       "stargazers_count": 0,
       "forks_count": 0,
       "language": "TypeScript",
-      "updated_at": "2026-10-19T00:00:00Z",
-      "topics": []
-    },
-    {
-      "id": 1011,
-      "name": "ARGMT",
-      "description": null,
-      "html_url": "https://github.com/nish-09/ARGMT",
-      "stargazers_count": 0,
-      "forks_count": 1,
-      "language": "Python",
-      "updated_at": "2026-06-24T00:00:00Z",
-      "topics": []
+      "updated_at": "2026-10-19T05:11:32Z",
+      "topics": [],
+      "fork": false,
+      "size": 6655
     }
   ],
-  "events": []
+  "events": [
+    {
+      "type": "PushEvent",
+      "created_at": "2026-12-03T08:58:50Z",
+      "repo": {
+        "name": "nish-09/Portfolio"
+      }
+    },
+    {
+      "type": "CreateEvent",
+      "created_at": "2026-12-03T08:25:04Z",
+      "repo": {
+        "name": "nish-09/ARGMT"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-12-03T08:26:50Z",
+      "repo": {
+        "name": "nish-09/ARGMT"
+      }
+    },
+    {
+      "type": "PullRequestEvent",
+      "created_at": "2026-12-03T08:41:36Z",
+      "repo": {
+        "name": "nish-09/ARGMT"
+      }
+    },
+    {
+      "type": "PullRequestEvent",
+      "created_at": "2026-12-03T08:41:21Z",
+      "repo": {
+        "name": "nish-09/ARGMT"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T15:14:07Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T18:22:17Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T10:15:55Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T16:42:27Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T15:19:54Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-12-01T02:44:21Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T15:53:20Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T14:53:31Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-30T10:23:40Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-27T08:16:19Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-27T08:07:39Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-27T08:32:16Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:55:05Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:48:46Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "CreateEvent",
+      "created_at": "2026-11-24T19:46:12Z",
+      "repo": {
+        "name": "nish-09/Customer360"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T19:34:19Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T19:19:09Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T13:23:10Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T18:28:36Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T13:01:33Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:57:22Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:59:44Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:50:47Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "CreateEvent",
+      "created_at": "2026-11-24T12:39:15Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T13:56:05Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:53:11Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T13:08:38Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:47:04Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T14:19:50Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-24T12:44:17Z",
+      "repo": {
+        "name": "nish-09/Liftr"
+      }
+    },
+    {
+      "type": "CreateEvent",
+      "created_at": "2026-11-08T07:43:39Z",
+      "repo": {
+        "name": "nish-09/Happy-Diwali"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-08T07:51:19Z",
+      "repo": {
+        "name": "nish-09/Happy-Diwali"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-08T08:04:17Z",
+      "repo": {
+        "name": "nish-09/Happy-Diwali"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-03T06:14:02Z",
+      "repo": {
+        "name": "ASDND-09/ASDND-MPR"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T12:33:14Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T13:17:50Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T12:49:58Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T10:58:07Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T10:33:03Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T13:21:01Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T09:26:44Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T12:31:00Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T10:57:28Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T10:11:55Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T08:49:30Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T09:49:21Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T09:40:37Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T12:46:21Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T08:17:15Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T09:15:56Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T12:39:07Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T07:50:09Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T07:47:30Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T09:19:32Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T09:06:58Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T13:24:36Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T08:07:13Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T08:13:55Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    },
+    {
+      "type": "PushEvent",
+      "created_at": "2026-11-02T07:49:09Z",
+      "repo": {
+        "name": "nish-09/Hemratan-Apartment-Manager"
+      }
+    }
+  ]
 }

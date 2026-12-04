@@ -1,5 +1,6 @@
 export const FEATURE_FLAGS = {
   showResearch: false,
+  showLeetCode: false,
 } as const;
 
 export const SITE_CONFIG = {
@@ -15,34 +16,34 @@ export const SITE_CONFIG = {
   resumeHref: '/resume.pdf',
   resumeFilename: 'Nishit_Parikh_Resume.pdf',
   hero: {
-    tagline: 'Full Stack Developer · Creative Engineer',
+    tagline: 'AI & Data Science · Full-Stack Systems',
     roleLines: [
-      'Building immersive digital experiences',
-      'with clean code & cinematic craft.',
+      'Building memory-routed AI systems and production web apps.',
+      'B.E. AI & Data Science at TSEC, Mumbai.',
     ],
+    statusLine: 'Now: President @ Rotaract TSEC · Building ARGMT',
   },
   about: {
+    // DRAFT FOR REVIEW — edit these paragraphs directly before removing this comment.
     paragraphs: [
-      'I’m a code-curious AI & Data Science student who turns caffeine + curiosity into clean, functional web apps.',
-      'I build with React, JavaScript, Tailwind, Node.js, and whatever else helps bring ideas to life.',
-      'Currently leveling up in full-stack dev + DSA, while shipping projects that don’t just work but feel right.',
-      'I like building things that look cool, run smooth, and actually solve problems.',
-      'Less talk, more build.',
+      "I'm a B.E. AI & Data Science undergraduate at Thadomal Shahani Engineering College (TSEC), Mumbai, building end-to-end systems where applied ML meets production web software.",
+      'Recent builds span Next.js, TypeScript, FastAPI, PostgreSQL, and PyTorch/LangGraph — from anti-proxy rotating-QR attendance and dental X-ray screening to rubric-locked answer evaluation and adaptive LLM memory routing.',
+      'Previously a Frontend Development Intern at Suvidha Foundation (NGO) and Joint Secretary at Rotaract Club of TSEC; currently serving as President of Rotaract Club of TSEC while expanding ARGMT.',
     ],
     tags: [
-      'Artificial Intelligence',
-      'Data Science',
-      'Full-Stack Development',
+      'Applied AI & ML',
+      'Full-Stack Engineering',
+      'Computer Vision & RAG',
     ],
   },
   contact: {
-    eyebrow: "Let's build something",
-    heading: 'Connect with Me',
+    eyebrow: '05 · Contact',
+    heading: 'Get in Touch',
     subtitle:
-      "I'm always open to new ideas, collaborations, or a simple hello. Reach out through any of the channels below.",
-    enquiryEyebrow: 'Official enquiry',
-    enquiryHeading: 'Work with me',
+      'Open to internships, research collaborations, and full-stack engineering roles. Reach me directly or send a note below.',
+    enquiryEyebrow: 'Direct message',
+    enquiryHeading: 'Start a conversation',
     enquirySubtitle:
-      'Send a message for collaborations, freelance work, or hiring — no account required.',
+      'Send an enquiry for collaborations, freelance builds, or hiring — no account required.',
   },
 } as const;

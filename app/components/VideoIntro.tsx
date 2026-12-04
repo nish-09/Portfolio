@@ -186,6 +186,10 @@ export default function VideoIntro() {
           <br />
           {SITE_CONFIG.hero.roleLines[1]}
         </p>
+        <p className={styles.statusLine}>
+          <span className={styles.statusDot} aria-hidden="true" />
+          <span>{SITE_CONFIG.hero.statusLine}</span>
+        </p>
         {!shouldLoadVideo && !prefersReducedMotion ? (
           <button
             type="button"

@@ -74,8 +74,8 @@ export default function Projects() {
     >
       <div className="relative z-10 w-full max-w-7xl mx-auto">
         <div className="text-center mb-10 sm:mb-14">
-          <p className="text-xs sm:text-sm font-mono tracking-[0.22em] text-white/40 uppercase mb-3">
-            Proof of Work
+          <p className="text-xs sm:text-sm font-mono tracking-[0.22em] text-white/55 uppercase mb-3">
+            02 · Selected Work
           </p>
           <h2
             id="projects-heading"
@@ -83,8 +83,8 @@ export default function Projects() {
           >
             Selected <span className="text-amber-400">Projects</span>
           </h2>
-          <p className="text-white/55 text-sm sm:text-base md:text-lg max-w-2xl mx-auto">
-            Seven featured builds spanning long-context memory research, computer vision, and full-stack systems — backed by {MORE_PROJECTS.length} more public repositories.
+          <p className="text-white/60 text-sm sm:text-base md:text-lg max-w-2xl mx-auto">
+            Seven featured builds spanning memory-routed AI, computer vision, and full-stack systems — plus {MORE_PROJECTS.length} public repositories below.
           </p>
         </div>
 
@@ -137,6 +137,9 @@ export default function Projects() {
                 </div>
 
                 <p className="text-sm text-white/75 leading-relaxed">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-amber-300/85 mr-1.5">
+                    Problem:
+                  </span>
                   {project.problemStatement}
                 </p>
 

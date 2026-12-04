@@ -79,7 +79,7 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
       'Confidence scores, Low/Medium/High severity estimation, and oral care guidance',
       'Side-by-side comparison between healthy tooth references and uploaded scans',
     ],
-    tech: ['Python', 'YOLOv8', 'FastAPI', 'OpenCV', 'React'],
+    tech: ['Python', 'YOLOv8', 'Ultralytics', 'FastAPI', 'React'],
     image: '/projects/dentxai.svg',
   },
   Customer360: {
@@ -113,11 +113,11 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
     problemStatement:
       'Static classroom attendance QR codes are trivially bypassed with forwarded screenshots and shared logins.',
     description:
-      'Anti-proxy college attendance platform enforcing 10-second HMAC-signed rotating QR tokens over WebSockets, single active sessions, and server-side anomaly flagging without GPS or facial recognition.',
+      'Anti-proxy college attendance platform enforcing 5-second HMAC-signed rotating QR tokens over WebSockets, single active sessions, and server-side anomaly flagging without GPS or facial recognition.',
     solution:
       'Paired a Next.js App Router frontend (in-browser QR scan/render) with FastAPI, PostgreSQL, WebSocket session rooms, a 60-minute logout cooldown, and optional Isolation Forest anomaly scoring.',
     highlights: [
-      '10s HMAC-signed rotating QR tokens broadcast via WebSockets',
+      '5s HMAC-signed rotating QR tokens (default in backend config) broadcast via WebSockets',
       'Single-session enforcement + 60-minute voluntary logout cooldown',
       'Audited manual-override flow for professors and ML anomaly flags',
     ],

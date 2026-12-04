@@ -105,6 +105,9 @@ export default function SkillsSection() {
       className="flex flex-col justify-center items-center py-12 sm:py-16 md:py-20 lg:py-24 overflow-hidden relative w-full min-w-0 px-3 sm:px-4"
     >
       <div className="w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 mb-6 sm:mb-8 md:mb-10 text-center z-10 relative">
+        <p className="text-xs sm:text-sm font-mono tracking-[0.22em] text-white/55 uppercase mb-2">
+          03 · Stack
+        </p>
         <h2
           id="skills-heading"
           className="text-4xl sm:text-6xl md:text-8xl xl:text-9xl font-bold tracking-tighter text-white drop-shadow-md"
