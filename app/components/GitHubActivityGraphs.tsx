@@ -252,7 +252,7 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
       <svg
         viewBox={`0 0 ${w} ${chartH}`}
         className="w-full"
-        preserveAspectRatio="xMidYEnd meet"
+        preserveAspectRatio="xMidYMax meet"
       >
         {data.map((d, i) => {
           const barH = Math.max((d.count / maxVal) * (chartH - 4), 2);
@@ -410,7 +410,7 @@ function WeeklyMomentum({ data }: { data: DayData[] }) {
       <svg
         viewBox={`0 0 ${w} ${chartH}`}
         className="w-full"
-        preserveAspectRatio="xMidYEnd meet"
+        preserveAspectRatio="xMidYMax meet"
       >
         {data.map((d, i) => {
           const barH = Math.max((d.count / maxVal) * (chartH - 4), 3);
