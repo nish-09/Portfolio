@@ -38,7 +38,7 @@ export function AnimatedCounter({
     return () => cancelAnimationFrame(rafId);
   }, [duration, isInView, value]);
 
-  const formatted = formatLocale ? display.toLocaleString() : String(display);
+  const formatted = formatLocale ? display.toLocaleString('en-US') : String(display);
 
   return (
     <span ref={ref}>

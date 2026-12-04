@@ -40,6 +40,7 @@ function RepoCard({ repo, index }: { repo: GithubRepo; index: number }) {
   const updatedDate = new Date(repo.updated_at).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 
   return (

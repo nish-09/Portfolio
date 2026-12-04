@@ -17,7 +17,7 @@ const INITIAL_LEETCODE_STATS = getSnapshotLeetCodeStats();
 
 function formatRank(rank: number | null | undefined) {
   if (rank == null || rank <= 0) return "—";
-  return `#${rank.toLocaleString()}`;
+  return `#${rank.toLocaleString("en-US")}`;
 }
 
 function difficultyClass(difficulty: string) {
@@ -306,7 +306,7 @@ export default function LeetCodeDossier() {
                   {loading ? "…" : <AnimatedCounter value={totalSolved} formatLocale />}
                 </span>
                 <span className="text-[10px] font-mono tracking-widest text-white/30 uppercase mt-1">
-                  Solved / {loading ? "…" : totalProblems.toLocaleString()}
+                  Solved / {loading ? "…" : totalProblems.toLocaleString("en-US")}
                 </span>
               </div>
             </div>
@@ -319,7 +319,7 @@ export default function LeetCodeDossier() {
                   <span className="text-green-400 font-bold">Easy</span>
                   <span className="text-white/60">
                     {loading ? "…" : easySolved}{" "}
-                    <span className="text-white/20">/ {loading ? "…" : easyTotal.toLocaleString()}</span>
+                    <span className="text-white/20">/ {loading ? "…" : easyTotal.toLocaleString("en-US")}</span>
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -336,7 +336,7 @@ export default function LeetCodeDossier() {
                   <span className="text-amber-400 font-bold">Medium</span>
                   <span className="text-white/60">
                     {loading ? "…" : mediumSolved}{" "}
-                    <span className="text-white/20">/ {loading ? "…" : mediumTotal.toLocaleString()}</span>
+                    <span className="text-white/20">/ {loading ? "…" : mediumTotal.toLocaleString("en-US")}</span>
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -353,7 +353,7 @@ export default function LeetCodeDossier() {
                   <span className="text-rose-400 font-bold">Hard</span>
                   <span className="text-white/60">
                     {loading ? "…" : hardSolved}{" "}
-                    <span className="text-white/20">/ {loading ? "…" : hardTotal.toLocaleString()}</span>
+                    <span className="text-white/20">/ {loading ? "…" : hardTotal.toLocaleString("en-US")}</span>
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
@@ -409,7 +409,7 @@ export default function LeetCodeDossier() {
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Contest Rating</span>
                 <span className="text-base font-mono font-bold text-white">
-                  {loading ? "…" : contestRating != null ? contestRating.toLocaleString() : "—"}
+                  {loading ? "…" : contestRating != null ? contestRating.toLocaleString("en-US") : "—"}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
@@ -421,7 +421,7 @@ export default function LeetCodeDossier() {
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
                 <span className="text-xs font-mono text-white/55">Reputation</span>
                 <span className="text-base font-mono font-bold text-white">
-                  {loading ? "…" : (stats?.reputation ?? 0).toLocaleString()}
+                  {loading ? "…" : (stats?.reputation ?? 0).toLocaleString("en-US")}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2.5 border-b border-white/5">
@@ -599,8 +599,9 @@ export default function LeetCodeDossier() {
                 ) : null}
                 <p className="text-[10px] text-white/35">
                   Submitted{" "}
-                  {new Date(selectedSolution.submittedAt).toLocaleDateString(undefined, {
+                  {new Date(selectedSolution.submittedAt).toLocaleDateString("en-US", {
                     dateStyle: "medium",
+                    timeZone: "UTC",
                   })}
                 </p>
               </div>
