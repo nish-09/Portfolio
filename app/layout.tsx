@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bruno_Ace_SC, Frijole, Rubik_Dirt } from "next/font/google";
+import { Bruno_Ace_SC } from "next/font/google";
 import "./globals.css";
 import ClickSpark from "./components/ClickSpark";
 import CustomCursor from "./components/CustomCursor";
@@ -13,18 +13,7 @@ const brunoAce = Bruno_Ace_SC({
   variable: "--font-bruno",
   weight: "400",
   subsets: ["latin"],
-});
-
-const frijole = Frijole({
-  variable: "--font-frijole",
-  weight: "400",
-  subsets: ["latin"],
-});
-
-const rubikDirt = Rubik_Dirt({
-  variable: "--font-rubik",
-  weight: "400",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 const SEO_TITLE = "Nishit Parikh – Full Stack & AI/ML Developer, Mumbai";
@@ -102,7 +91,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${brunoAce.variable} ${frijole.variable} ${rubikDirt.variable} bg-black text-[#fcfcfc] antialiased overflow-x-clip`}
+      className={`${brunoAce.variable} bg-black text-[#fcfcfc] antialiased overflow-x-clip`}
     >
       <body className="min-h-full min-h-[100dvh] w-full min-w-0 flex flex-col font-sans selection:bg-white/30 selection:text-white overflow-x-clip">
         <script

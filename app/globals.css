@@ -10,8 +10,6 @@
   --background: #000000;
   --foreground: #fcfcfc;
   --font-bruno: var(--font-bruno);
-  --font-frijole: var(--font-frijole);
-  --font-rubik: var(--font-rubik);
 }
 
 html {

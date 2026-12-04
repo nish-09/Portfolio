@@ -227,7 +227,7 @@ export default function Galaxy({
     const renderer = new Renderer({
       alpha: transparent,
       premultipliedAlpha: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+      dpr: 1,
     });
     const gl = renderer.gl;
 
@@ -271,11 +271,14 @@ export default function Galaxy({
 
     const mesh = new Mesh(gl, { geometry, program });
     let animateId = 0;
+    let lastFrameTime = 0;
 
     function resize() {
       if (!ctn) return;
-      const scale = 1;
-      renderer.setSize(ctn.offsetWidth * scale, ctn.offsetHeight * scale);
+      const scale = 0.65;
+      renderer.setSize(Math.max(1, Math.floor(ctn.offsetWidth * scale)), Math.max(1, Math.floor(ctn.offsetHeight * scale)));
+      (gl.canvas as HTMLCanvasElement).style.width = '100%';
+      (gl.canvas as HTMLCanvasElement).style.height = '100%';
       program.uniforms.uResolution.value = new Color(
         gl.canvas.width,
         gl.canvas.height,
@@ -294,6 +297,8 @@ export default function Galaxy({
         return;
       }
       animateId = requestAnimationFrame(update);
+      if (t - lastFrameTime < 33) return;
+      lastFrameTime = t;
       program.uniforms.uTime.value = t * 0.001;
       program.uniforms.uStarSpeed.value = (t * 0.001 * starSpeed) / 10.0;
 

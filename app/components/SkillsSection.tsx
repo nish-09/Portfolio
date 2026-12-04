@@ -35,14 +35,14 @@ export default function SkillsSection() {
   const [category, setCategory] = useState<SkillCategory>('All');
   const [inView, setInView] = useState(false);
   const [userViewMode, setUserViewMode] = useState<'auto' | 'grid' | '3d'>('auto');
+  const [isLowPower, setIsLowPower] = useState(false);
   const pitContainerRef = useRef<HTMLDivElement>(null);
 
   const prefersReducedMotion = usePrefersReducedMotion();
   const finePointer = useMediaQuery('(pointer: fine)', false);
   const isTouchOrSmall = !finePointer;
 
-  const isLowPower = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
+  useEffect(() => {
     const nav = navigator as Navigator & {
       connection?: { saveData?: boolean };
       hardwareConcurrency?: number;
@@ -50,7 +50,10 @@ export default function SkillsSection() {
     const saveData = Boolean(nav.connection?.saveData);
     const lowCores =
       typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4;
-    return saveData || lowCores;
+    if (saveData || lowCores) {
+      const id = requestAnimationFrame(() => setIsLowPower(true));
+      return () => cancelAnimationFrame(id);
+    }
   }, []);
 
   const preferStaticByDefault =

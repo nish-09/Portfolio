@@ -115,7 +115,7 @@ export default function AboutMe() {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.25 }
     );
 
     observer.observe(el);

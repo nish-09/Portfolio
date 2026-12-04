@@ -11,8 +11,8 @@ export function useSiteReady() {
   return useContext(SiteReadyContext);
 }
 
-const MAX_WAIT_MS = 1_500;
-const EXIT_FADE_MS = 300;
+const MAX_WAIT_MS = 900;
+const EXIT_FADE_MS = 250;
 const PRELOADER_SESSION_KEY = 'portfolio_preloader_seen';
 
 type SitePreloaderProps = {
@@ -116,10 +116,10 @@ export default function SitePreloader({ children }: SitePreloaderProps) {
         >
           <div className="absolute inset-0">
             <LetterGlitch
-              glitchSpeed={50}
+              glitchSpeed={120}
               centerVignette
               outerVignette={false}
-              smooth
+              smooth={false}
               glitchColors={['#1a0a2e', '#9909dc', '#61dca3', '#4b2cdb', '#ffffff']}
             />
           </div>

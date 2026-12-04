@@ -120,7 +120,12 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
   }, [nodes, cardMap]);
 
   const curve = useMemo(() => {
-    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
+    const c = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 2, 0),
+      new THREE.Vector3(0, 3, 0),
+    ]);
     c.curveType = 'chordal';
     return c;
   }, []);
@@ -174,7 +179,9 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
       curve.points[2].copy(j1.current.lerped ?? j1.current.translation());
       curve.points[3].copy(fixed.current.translation());
 
-      (band.current.geometry as unknown as MeshLineGeometry).setPoints(curve.getPoints(isMobile ? 16 : 32));
+      if (curve.points[0].distanceToSquared(curve.points[3]) > 1e-5) {
+        (band.current.geometry as unknown as MeshLineGeometry).setPoints(curve.getPoints(isMobile ? 16 : 32));
+      }
 
       ang.copy(card.current.angvel());
       const q = card.current.rotation();

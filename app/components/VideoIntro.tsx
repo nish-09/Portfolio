@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { gsap } from 'gsap';
 import { useSiteReady } from './SitePreloader';
 import { useLenis, scrollToSection } from './SmoothScroll';
 import { SITE_CONFIG } from '@/config/site.config';
@@ -29,7 +28,6 @@ const IconChevronDown = () => (
 
 export default function VideoIntro() {
   const sectionRef = useRef<HTMLElement>(null);
-  const ambientRef = useRef<HTMLVideoElement>(null);
   const mainRef = useRef<HTMLVideoElement>(null);
   const hasLeftHeroRef = useRef(false);
   const hasStartedRef = useRef(false);
@@ -58,7 +56,6 @@ export default function VideoIntro() {
 
   const startVideos = useCallback(() => {
     const main = mainRef.current;
-    const ambient = ambientRef.current;
     if (!main || !shouldLoadVideo) return;
 
     main.muted = isMobileVideo;
@@ -68,24 +65,15 @@ export default function VideoIntro() {
       main.muted = true;
       void main.play().catch(() => undefined);
     });
-    if (ambient) {
-      ambient.currentTime = 0;
-      void ambient.play().catch(() => undefined);
-    }
     hasStartedRef.current = true;
   }, [isMobileVideo, shouldLoadVideo]);
 
   useEffect(() => {
     if (!siteReady || shouldLoadVideo) return;
-    // Never autoplay heavy video on mobile, data-saver, or reduced-motion connections.
+    // Defer heavy video download on desktop well past initial paint; never autoplay on mobile/save-data.
     if (isMobileViewport || isDataSaverOrReduced()) return;
 
-    const triggerLoad = () => setShouldLoadVideo(true);
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(triggerLoad, { timeout: 900 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = globalThis.setTimeout(triggerLoad, 350);
+    const timer = globalThis.setTimeout(() => setShouldLoadVideo(true), 2500);
     return () => globalThis.clearTimeout(timer);
   }, [siteReady, shouldLoadVideo, isMobileViewport, isDataSaverOrReduced]);
 
@@ -102,96 +90,22 @@ export default function VideoIntro() {
   }, [shouldLoadVideo, manualPlayRequested, isMobileViewport, isDataSaverOrReduced, startVideos, activeVideoSrc]);
 
   useEffect(() => {
-    if (!siteReady || !sectionRef.current || prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl
-        .fromTo(
-          `.${styles.tagline}`,
-          { y: 12 },
-          { opacity: 1, y: 0, duration: 0.65 },
-        )
-        .fromTo(
-          `.${styles.firstName}`,
-          { y: 24 },
-          { opacity: 1, y: 0, duration: 0.7 },
-          '-=0.5',
-        )
-        .fromTo(
-          `.${styles.lastName}`,
-          { y: 24 },
-          { opacity: 1, y: 0, duration: 0.7 },
-          '-=0.55',
-        )
-        .fromTo(
-          `.${styles.divider}`,
-          { scaleX: 0 },
-          {
-            opacity: 1,
-            scaleX: 1,
-            duration: 0.55,
-            transformOrigin: 'left center',
-          },
-          '-=0.45',
-        )
-        .fromTo(
-          `.${styles.role}`,
-          { y: 10 },
-          { opacity: 1, y: 0, duration: 0.6 },
-          '-=0.4',
-        )
-        .fromTo(
-          `.${styles.scrollIndicator}`,
-          { y: 8 },
-          { opacity: 1, y: 0, duration: 0.45 },
-          '-=0.3',
-        );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [siteReady, prefersReducedMotion]);
-
-  useEffect(() => {
-    const main = mainRef.current;
-    const ambient = ambientRef.current;
-    if (!main || !ambient) return;
-
-    const sync = () => {
-      if (Math.abs(ambient.currentTime - main.currentTime) > 0.4) {
-        ambient.currentTime = main.currentTime;
-      }
-    };
-    main.addEventListener('timeupdate', sync, { passive: true });
-    return () => main.removeEventListener('timeupdate', sync);
-  }, [shouldLoadVideo]);
-
-  useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         const main = mainRef.current;
-        const ambient = ambientRef.current;
         if (entry.isIntersecting) {
-          if (hasLeftHeroRef.current && siteReady && hasStartedRef.current) {
-            if (main) {
-              main.currentTime = 0;
-              main.muted = isMobileVideo;
-              void main.play().catch(() => undefined);
-            }
-            if (ambient) {
-              ambient.currentTime = 0;
-              void ambient.play().catch(() => undefined);
-            }
+          if (hasLeftHeroRef.current && siteReady && hasStartedRef.current && main) {
+            main.currentTime = 0;
+            main.muted = isMobileVideo;
+            void main.play().catch(() => undefined);
             hasLeftHeroRef.current = false;
           }
         } else {
           hasLeftHeroRef.current = true;
           main?.pause();
-          ambient?.pause();
         }
       },
       { threshold: 0.15 },
@@ -204,7 +118,6 @@ export default function VideoIntro() {
   const handleVideoEnd = useCallback(() => {
     if (isMobileVideo) return;
     mainRef.current?.pause();
-    ambientRef.current?.pause();
     setTimeout(() => {
       scrollToSection(lenis, 'about', { duration: 2.2 });
     }, 600);
@@ -237,37 +150,21 @@ export default function VideoIntro() {
           className={styles.mainVideo}
         />
         {shouldLoadVideo ? (
-          <>
-            {!isMobileViewport ? (
-              <video
-                ref={ambientRef}
-                className={styles.ambientVideo}
-                src={activeVideoSrc}
-                muted
-                playsInline
-                preload="none"
-                disablePictureInPicture
-                tabIndex={-1}
-                onError={handleVideoError}
-              />
-            ) : null}
-
-            <video
-              ref={mainRef}
-              className={styles.mainVideo}
-              src={activeVideoSrc}
-              poster={posterSrc}
-              muted={isMobileVideo}
-              playsInline
-              loop={isMobileVideo}
-              preload="none"
-              disablePictureInPicture
-              tabIndex={-1}
-              aria-label="Introduction video"
-              onEnded={handleVideoEnd}
-              onError={handleVideoError}
-            />
-          </>
+          <video
+            ref={mainRef}
+            className={styles.mainVideo}
+            src={activeVideoSrc}
+            poster={posterSrc}
+            muted={isMobileVideo}
+            playsInline
+            loop={isMobileVideo}
+            preload="none"
+            disablePictureInPicture
+            tabIndex={-1}
+            aria-label="Introduction video"
+            onEnded={handleVideoEnd}
+            onError={handleVideoError}
+          />
         ) : null}
       </div>
 
