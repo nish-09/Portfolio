@@ -53,7 +53,8 @@ export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
     date: '2024 – Present',
     context:
       'President (2026–Present), Joint Secretary (2025), General Body Member (2024): leading a 100+ member organisation across teams with 150+ events delivered and ₹3 lakh+ raised.',
-    // TODO: Add Rotaract Club of TSEC page link if available.
+    href: 'https://www.rctsec.website/',
+    hrefLabel: "Built and maintain the club's website",
   },
   {
     index: '04',
