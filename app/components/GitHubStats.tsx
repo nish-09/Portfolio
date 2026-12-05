@@ -176,13 +176,17 @@ function SnakeStrip() {
       </div>
 
       <div className="relative flex justify-center items-center py-6 sm:py-8 px-4 sm:px-6 min-h-[10rem] sm:min-h-[12rem] md:min-h-[14rem]">
-        {!loaded && !failed && (
-          <div className="shimmer absolute inset-4 rounded-xl" aria-hidden="true" />
+        {!loaded && (
+          <div className="absolute inset-4 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center px-4 text-center">
+            <span className="text-xs font-mono tracking-wider text-white/60">
+              Contribution graph
+            </span>
+          </div>
         )}
         {!failed ? (
           <img
             src={imgSrc}
-            alt="GitHub contribution graph with snake animation"
+            alt={loaded ? "GitHub contribution graph with snake animation" : ""}
             width={840}
             height={180}
             onLoad={() => setLoaded(true)}
@@ -194,14 +198,12 @@ function SnakeStrip() {
                 setFailed(true);
               }
             }}
-            className="relative z-10 w-full max-w-full h-auto object-contain max-h-40 sm:max-h-52 md:max-h-64 lg:max-h-72"
+            className={`relative z-10 w-full max-w-full h-auto object-contain max-h-40 sm:max-h-52 md:max-h-64 lg:max-h-72 transition-opacity duration-500 ${
+              loaded ? "opacity-100" : "opacity-0"
+            }`}
             loading="lazy"
           />
-        ) : (
-          <p className="text-white/60 text-xs font-mono text-center py-4">
-            Contribution snake unavailable — add the snk workflow to your profile repo.
-          </p>
-        )}
+        ) : null}
       </div>
     </div>
   );
