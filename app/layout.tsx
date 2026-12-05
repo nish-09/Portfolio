@@ -98,6 +98,9 @@ export default function RootLayout({
       className={`${brunoAce.variable} bg-black text-[#fcfcfc] antialiased overflow-x-clip`}
     >
       <body className="min-h-full min-h-[100dvh] w-full min-w-0 flex flex-col font-sans selection:bg-white/30 selection:text-white overflow-x-clip">
+        <noscript>
+          <style>{".site-preloader{display:none!important}"}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}

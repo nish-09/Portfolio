@@ -108,7 +108,7 @@ export default function SitePreloader({ children }: SitePreloaderProps) {
       {children}
       {!dismissed ? (
         <div
-          className={`fixed inset-0 z-[200000] flex flex-col transition-opacity duration-300 ease-out pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${
+          className={`site-preloader fixed inset-0 z-[200000] flex flex-col transition-opacity duration-300 ease-out pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${
             exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
           aria-live="polite"
