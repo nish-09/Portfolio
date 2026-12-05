@@ -3,6 +3,7 @@
 import { useRef, useMemo } from "react";
 import { motion, useInView } from "framer-motion";
 import { getSnapshotGithubStats, GITHUB_USERNAME, type GithubEvent } from "@/lib/github-data";
+import { AnimatedCounter } from "./shared/AnimatedCounter";
 import "./GitHubStats.css";
 
 const INITIAL_EVENTS = getSnapshotGithubStats().events;
@@ -105,27 +106,19 @@ function processEvents(events: GithubEvent[]) {
 function MiniStatPill({
   value,
   label,
-  delay,
 }: {
-  value: string | number;
+  value: number;
   label: string;
-  delay: number;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center gap-1 px-4 py-3 rounded-xl border border-purple-500/20 bg-purple-500/5"
-    >
+    <div className="flex flex-col items-center gap-1 px-4 py-3 rounded-xl border border-purple-500/20 bg-purple-500/5">
       <span className="text-lg sm:text-xl font-bold text-white tabular-nums font-mono">
-        {value}
+        <AnimatedCounter value={value} duration={1100} />
       </span>
       <span className="text-[9px] font-mono tracking-widest text-white/35 uppercase">
         {label}
       </span>
-    </motion.div>
+    </div>
   );
 }
 
@@ -606,12 +599,11 @@ export default function GitHubActivityGraphs() {
 
         {/* Stat pills */}
         <div className="flex gap-3 sm:ml-auto">
-          <MiniStatPill value={totalContribs} label="Events" delay={0.05} />
-          <MiniStatPill value={currentStreak} label="Current Streak" delay={0.1} />
+          <MiniStatPill value={totalContribs} label="Events" />
+          <MiniStatPill value={currentStreak} label="Current Streak" />
           <MiniStatPill
             value={new Set(events.map((e) => e.repo.name)).size}
             label="Active Repos"
-            delay={0.15}
           />
         </div>
       </motion.div>

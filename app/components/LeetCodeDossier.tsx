@@ -187,7 +187,7 @@ export default function LeetCodeDossier() {
   const submissionHeatmap = stats?.submissions.heatmap ?? {};
   const submissionWeeks = stats?.submissions.weeks ?? 52;
   const submissionMonthWeeks = stats?.submissions.monthWeeks ?? [];
-  const submissionStartYear = stats?.submissions.startYear ?? new Date().getFullYear();
+  const submissionStartYear = stats?.submissions.startYear ?? 2026;
   const acceptanceRate = stats?.submissions.acceptanceRate ?? 0;
   const totalAttempts = stats?.submissions.totalAttempts ?? 0;
 
