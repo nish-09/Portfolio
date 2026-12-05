@@ -16,6 +16,7 @@ export interface CuratedProjectOverride {
   image?: string;
   imageAlt?: string;
   liveUrl?: string;
+  privateRepo?: boolean;
   isResearch?: boolean;
   /** Factual, plain usage note with explicit date when available. */
   userMetric?: string;
@@ -26,9 +27,9 @@ export const FEATURED_REPO_ORDER = [
   'Customer360',
   'MarksWala',
   'Liftr',
+  'rctsec',
   'ARGMT',
   'DentxAi',
-  'Hemratan-Apartment-Manager',
 ] as const;
 
 /** Repos excluded from the "More projects" grid (empty, profile, self, or superseded stubs). */
@@ -120,6 +121,31 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
     liveUrl: 'https://liftr-workout.vercel.app',
     userMetric: '5 users as of Dec 2026',
   },
+  rctsec: {
+    repoName: 'rctsec',
+    name: 'Rotaract Club of TSEC Website',
+    status: 'Completed',
+    date: '2026',
+    category: 'Community · Next.js',
+    domainTags: ['Full-stack'],
+    privateRepo: true,
+    problemStatement:
+      'Club events, flagship initiatives, leadership teams, and galleries needed one accessible digital hub for students and sponsors.',
+    description:
+      'Official website for the Rotaract Club of Thadomal Shahani Engineering College (RCTSEC) with events, team, projects, gallery, and contact pages.',
+    solution:
+      'Built and maintained in Next.js with dedicated routes for club initiatives, event details, team structure, gallery, and contact.',
+    highlights: [
+      'Official Next.js website covering events, team, projects, gallery, and contact pages',
+      'Dedicated event pages showcasing flagship initiatives and community service drives',
+      'Built and actively maintained in production for the Rotaract Club of TSEC',
+    ],
+    tech: ['Next.js'],
+    image: '/projects/rctsec.webp',
+    imageAlt:
+      'Live homepage hero capture of the Rotaract Club of TSEC official Next.js website',
+    liveUrl: 'https://www.rctsec.website/',
+  },
   ARGMT: {
     repoName: 'ARGMT',
     name: 'ARGMT',
@@ -167,29 +193,6 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
     imageAlt:
       'Inference flow diagram of DentXAI mapping React upload scans through FastAPI POST /predict and YOLOv8 detection (Tooth, Caries, Cavity, Crack) to severity assessment and healthy reference pairing',
   },
-  'Hemratan-Apartment-Manager': {
-    repoName: 'Hemratan-Apartment-Manager',
-    name: 'Hemratan-Apartment-Manager',
-    status: 'Completed',
-    date: '2026',
-    category: 'SaaS · Full-Stack',
-    domainTags: ['Full-stack'],
-    problemStatement:
-      'Housing societies still juggle paper visitor registers, WhatsApp complaint threads, and manual billing spreadsheets.',
-    description:
-      'Multi-role residential society management SaaS (4 dedicated portals) replacing manual visitor logs, complaint tracking, parking slots, and maintenance billing.',
-    solution:
-      'Built on Next.js App Router, React 19, strict TypeScript, and Supabase PostgreSQL with Row-Level Security, 6-digit OTP visitor verification, and maintenance billing workflows.',
-    highlights: [
-      'Four role portals: Resident, Security Guard, Managing Committee, and Super Admin',
-      'OTP + intercom visitor onboarding, parking slots, and staff attendance',
-      'Maintenance billing, complaint escalation, and delivery tracking guarded by RLS',
-    ],
-    tech: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
-    image: '/projects/hemratan.webp',
-    imageAlt:
-      'Architecture diagram of Hemratan Apartment Manager connecting four role portals through Next.js App Router API guards to OTP visitor workflows, complaints, billing, and Supabase PostgreSQL RLS',
-  },
 };
 
 export interface NonFeaturedOverride {
@@ -202,6 +205,15 @@ export interface NonFeaturedOverride {
 }
 
 export const NON_FEATURED_OVERRIDES: Record<string, NonFeaturedOverride> = {
+  'Hemratan-Apartment-Manager': {
+    name: 'Hemratan Apartment Manager',
+    description:
+      'Multi-role residential society management SaaS (Resident, Security Guard, Committee, Super Admin) with OTP visitor verification, complaints, and maintenance billing.',
+    domainTags: ['Full-stack'],
+    image: '/projects/hemratan.webp',
+    imageAlt:
+      'Architecture diagram of Hemratan Apartment Manager connecting four role portals through Next.js App Router API guards to OTP visitor workflows, complaints, billing, and Supabase PostgreSQL RLS',
+  },
   ProxyBuster: {
     name: 'Proxy Busters',
     description:

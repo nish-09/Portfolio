@@ -167,14 +167,16 @@ export default function Projects() {
                 </div>
 
                 <div className="mt-auto pt-3 border-t border-white/8 flex flex-wrap items-center gap-2.5">
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono px-3.5 py-2 rounded-full border border-white/20 bg-white/[0.05] text-white/90 hover:bg-white/12 transition-colors"
-                  >
-                    Repo →
-                  </a>
+                  {project.githubUrl ? (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-mono px-3.5 py-2 rounded-full border border-white/20 bg-white/[0.05] text-white/90 hover:bg-white/12 transition-colors"
+                    >
+                      Repo →
+                    </a>
+                  ) : null}
                   {project.liveUrl ? (
                     <a
                       href={project.liveUrl}
@@ -432,14 +434,16 @@ export default function Projects() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
-                    <a
-                      href={selected.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-cta project-cta--github"
-                    >
-                      GitHub →
-                    </a>
+                    {selected.githubUrl ? (
+                      <a
+                        href={selected.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-cta project-cta--github"
+                      >
+                        GitHub →
+                      </a>
+                    ) : null}
                     {selected.liveUrl ? (
                       <a
                         href={selected.liveUrl}

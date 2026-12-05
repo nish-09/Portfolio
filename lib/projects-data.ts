@@ -27,7 +27,7 @@ export interface PortfolioProject {
   tech: string[];
   image: string;
   imageAlt: string;
-  githubUrl: string;
+  githubUrl?: string;
   liveUrl?: string;
   userMetric?: string;
   stars: number;
@@ -106,7 +106,9 @@ export function getFeaturedProjects(): PortfolioProject[] {
       tech: config.tech,
       image: config.image ?? '/projects/argmt.webp',
       imageAlt: config.imageAlt ?? `${config.name ?? repo?.name ?? repoKey} architecture overview`,
-      githubUrl: repo?.html_url ?? `https://github.com/nish-09/${repoKey}`,
+      githubUrl: config.privateRepo
+        ? undefined
+        : repo?.html_url ?? `https://github.com/nish-09/${repoKey}`,
       liveUrl:
         config.liveUrl !== undefined
           ? config.liveUrl || undefined
