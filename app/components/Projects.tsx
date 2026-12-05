@@ -115,6 +115,7 @@ export default function Projects() {
                   alt={project.imageAlt}
                   width={1200}
                   height={675}
+                  unoptimized
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
@@ -273,6 +274,7 @@ export default function Projects() {
                             alt={repo.imageAlt}
                             width={1200}
                             height={675}
+                            unoptimized
                             sizes="80px"
                             className="w-16 aspect-[16/9] object-cover"
                           />
@@ -341,6 +343,7 @@ export default function Projects() {
                     alt={selected.imageAlt}
                     width={1200}
                     height={675}
+                    unoptimized
                     sizes="(max-width: 896px) 100vw, 896px"
                     className="w-full h-full object-cover"
                   />
@@ -508,6 +511,7 @@ export default function Projects() {
                   alt={previewShot.alt}
                   width={1200}
                   height={675}
+                  unoptimized
                   sizes="(max-width: 896px) 100vw, 896px"
                   className="w-full h-auto rounded-xl border border-white/10"
                 />
