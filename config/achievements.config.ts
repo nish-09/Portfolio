@@ -13,6 +13,7 @@ export interface CompactAchievementItem {
   category: string;
   title: string;
   issuer: string;
+  date?: string;
   href?: string;
 }
 
@@ -97,30 +98,34 @@ export const ACHIEVEMENTS_CONFIG: AchievementItem[] = [
   },
 ];
 
-/** Compact "More" list for certifications and smaller items from `public/resume.pdf`. */
+/** Compact "More" list for verified certifications with PDF links. */
 export const MORE_ACHIEVEMENTS_CONFIG: CompactAchievementItem[] = [
   {
     category: 'Certification',
-    title: 'IBM RAG',
-    issuer: 'IBM',
-    // TODO: Add credential verification URL.
+    title: 'Introduction to Retrieval Augmented Generation',
+    issuer: 'IBM SkillsBuild',
+    date: 'Jul 2025',
+    href: '/certificates/ibm-intro-to-rag.pdf',
   },
   {
     category: 'Certification',
-    title: 'IBM Generative AI',
-    issuer: 'IBM',
-    // TODO: Add credential verification URL.
+    title: 'Ethical Considerations for Generative AI',
+    issuer: 'IBM SkillsBuild',
+    date: 'Jul 2025',
+    href: '/certificates/ibm-ethical-generative-ai.pdf',
   },
   {
     category: 'Certification',
-    title: 'Deloitte Data Analytics',
-    issuer: 'Deloitte',
-    // TODO: Add credential verification URL.
+    title: 'Data Analytics Job Simulation',
+    issuer: 'Deloitte, via Forage',
+    date: 'Jun 2025',
+    href: '/certificates/deloitte-data-analytics-simulation.pdf',
   },
   {
     category: 'Certification',
-    title: 'HP Generative AI Fundamentals',
+    title: 'AI for Beginners',
     issuer: 'HP LIFE',
-    // TODO: Add credential verification URL.
+    date: 'Jul 2025',
+    href: '/certificates/hp-life-ai-for-beginners.pdf',
   },
 ];

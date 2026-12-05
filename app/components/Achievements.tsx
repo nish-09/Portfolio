@@ -123,16 +123,17 @@ export default function Achievements() {
                 Listed on resume
               </span>
             </div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {MORE_ACHIEVEMENTS.map((cert) => (
                 <li
                   key={cert.title}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs font-mono"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs font-mono"
                 >
-                  <div className="min-w-0">
-                    <p className="text-white/90 font-medium truncate">{cert.title}</p>
-                    <p className="text-[11px] text-white/55 truncate">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-white/90 font-medium leading-snug">{cert.title}</p>
+                    <p className="text-[11px] text-white/55">
                       {cert.category} · {cert.issuer}
+                      {cert.date ? ` · ${cert.date}` : ""}
                     </p>
                   </div>
                   {cert.href ? (
@@ -140,9 +141,10 @@ export default function Achievements() {
                       href={cert.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] text-emerald-300/90 hover:text-emerald-200 shrink-0"
+                      aria-label={`View ${cert.title} certificate PDF`}
+                      className="text-[11px] text-emerald-300/90 hover:text-emerald-200 underline underline-offset-4 shrink-0"
                     >
-                      Verify ↗
+                      View PDF ↗
                     </a>
                   ) : null}
                 </li>
