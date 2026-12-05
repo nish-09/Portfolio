@@ -116,10 +116,8 @@ export const FEATURED_PROJECTS_CONFIG: Record<string, CuratedProjectOverride> = 
     ],
     image: '/projects/liftr.webp',
     imageAlt:
-      'Architecture and flow diagram of Liftr illustrating workout logging, double progression engine, 15-muscle SVG heatmap, IndexedDB offline cache, and Drizzle/Supabase persistence',
-    // GitHub homepage https://liftr-pi.vercel.app currently returns HTTP 404 (DEPLOYMENT_NOT_FOUND).
-    // TODO: Supply the active production deployment URL once redeployed.
-    liveUrl: '',
+      'Live sign-in screen capture of the Liftr progressive-overload fitness web app',
+    liveUrl: 'https://liftr-workout.vercel.app',
     userMetric: '5 users as of Dec 2026',
   },
   ARGMT: {

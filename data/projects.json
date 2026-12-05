@@ -1,6 +1,6 @@
 {
   "username": "nish-09",
-  "fetchedAt": "2026-12-04T06:34:27.107Z",
+  "fetchedAt": "2026-12-05T07:49:13.981Z",
   "repos": [
     {
       "id": 1341362460,
@@ -21,7 +21,7 @@
       "name": "Liftr",
       "description": null,
       "html_url": "https://github.com/nish-09/Liftr",
-      "homepage": "https://liftr-pi.vercel.app",
+      "homepage": "https://liftr-workout.vercel.app",
       "stargazers_count": 0,
       "forks_count": 0,
       "language": "TypeScript",
@@ -154,7 +154,7 @@
       "updated_at": "2026-06-24T11:09:28Z",
       "topics": [],
       "fork": false,
-      "size": 82220
+      "size": 82250
     },
     {
       "id": 1264979946,
@@ -182,7 +182,7 @@
       "updated_at": "2026-05-25T17:30:40Z",
       "topics": [],
       "fork": false,
-      "size": 106736
+      "size": 107544
     },
     {
       "id": 1244319479,

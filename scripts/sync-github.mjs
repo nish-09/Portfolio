@@ -5,6 +5,11 @@ const USERNAME = 'nish-09';
 const PROJECTS_OUT = path.resolve(process.cwd(), 'data/projects.json');
 const STATS_OUT = path.resolve(process.cwd(), 'data/github-stats.json');
 
+// Override stale GitHub repository `homepage` URLs when a repo has redeployed elsewhere.
+const HOMEPAGE_OVERRIDES = {
+  Liftr: 'https://liftr-workout.vercel.app',
+};
+
 function buildHeaders() {
   const headers = {
     'User-Agent': 'NishitPortfolioSync/1.0',
@@ -43,7 +48,7 @@ async function run() {
       name: repo.name,
       description: repo.description ?? null,
       html_url: repo.html_url,
-      homepage: repo.homepage || null,
+      homepage: HOMEPAGE_OVERRIDES[repo.name] ?? (repo.homepage || null),
       stargazers_count: repo.stargazers_count ?? 0,
       forks_count: repo.forks_count ?? 0,
       language: repo.language ?? null,
