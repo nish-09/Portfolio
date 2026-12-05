@@ -1,12 +1,17 @@
 "use client";
 
-import { useRef, useMemo } from "react";
-import { motion, useInView } from "framer-motion";
-import { getSnapshotGithubStats, GITHUB_USERNAME, type GithubEvent } from "@/lib/github-data";
+import { useMemo } from "react";
+import {
+  calculateGithubStreak,
+  getSnapshotGithubStats,
+  GITHUB_USERNAME,
+  type GithubEvent,
+} from "@/lib/github-data";
 import { AnimatedCounter } from "./shared/AnimatedCounter";
 import "./GitHubStats.css";
 
-const INITIAL_EVENTS = getSnapshotGithubStats().events;
+const INITIAL_SNAPSHOT = getSnapshotGithubStats();
+const INITIAL_EVENTS = INITIAL_SNAPSHOT.events;
 
 interface MonthlyData {
   label: string;
@@ -31,21 +36,23 @@ interface BreakdownData {
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// ─── Utility: process events into chart data ──────────────────────────────────
-function processEvents(events: GithubEvent[]) {
-  // Monthly activity trend (last 12 months)
+// ─── Utility: process events into deterministic UTC chart data ─────────────────
+function processEvents(events: GithubEvent[], referenceIso: string) {
+  // Monthly activity trend (last 12 UTC months anchored at snapshot fetchedAt)
   const monthCounts = new Map<string, number>();
-  const now = new Date();
+  const anchor = new Date(referenceIso);
+  const anchorYear = anchor.getUTCFullYear();
+  const anchorMonth = anchor.getUTCMonth();
   for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const key = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, "0")}`;
+    const d = new Date(Date.UTC(anchorYear, anchorMonth - i, 1));
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth()).padStart(2, "0")}`;
     monthCounts.set(key, 0);
   }
 
-  // Hour distribution
+  // Hour distribution (UTC)
   const hourCounts = new Array(24).fill(0);
 
-  // Day-of-week distribution
+  // Day-of-week distribution (UTC)
   const dayCounts = new Array(7).fill(0);
 
   // Activity breakdown
@@ -57,18 +64,20 @@ function processEvents(events: GithubEvent[]) {
   };
   const repoSet = new Set<string>();
 
-  // Heatmap: day-of-year contribution intensity
+  // Heatmap: UTC day-of-year contribution intensity
   const heatmapData: Record<string, number> = {};
 
   for (const evt of events) {
     const date = new Date(evt.created_at);
-    const monthKey = `${date.getFullYear()}-${String(date.getMonth()).padStart(2, "0")}`;
+    const utcYear = date.getUTCFullYear();
+    const utcMonth = date.getUTCMonth();
+    const monthKey = `${utcYear}-${String(utcMonth).padStart(2, "0")}`;
     if (monthCounts.has(monthKey)) {
       monthCounts.set(monthKey, (monthCounts.get(monthKey) || 0) + 1);
     }
 
-    hourCounts[date.getHours()]++;
-    dayCounts[date.getDay()]++;
+    hourCounts[date.getUTCHours()]++;
+    dayCounts[date.getUTCDay()]++;
 
     // breakdown
     if (evt.type === "PushEvent") breakdown.Commits++;
@@ -76,12 +85,11 @@ function processEvents(events: GithubEvent[]) {
     else if (evt.type === "IssuesEvent") breakdown.Issues++;
     if (evt.repo?.name) repoSet.add(evt.repo.name);
 
-    // heatmap key: "week-day"
-    const startOfYear = new Date(date.getFullYear(), 0, 1);
-    const weekNum = Math.floor(
-      (date.getTime() - startOfYear.getTime()) / (7 * 86400000)
-    );
-    const heatKey = `${weekNum}-${date.getDay()}`;
+    // heatmap key: "week-day" (UTC)
+    const startOfYearMs = Date.UTC(utcYear, 0, 1);
+    const utcDayMs = Date.UTC(utcYear, utcMonth, date.getUTCDate());
+    const weekNum = Math.floor((utcDayMs - startOfYearMs) / (7 * 86400000));
+    const heatKey = `${weekNum}-${date.getUTCDay()}`;
     heatmapData[heatKey] = (heatmapData[heatKey] || 0) + 1;
   }
 
@@ -124,9 +132,6 @@ function MiniStatPill({
 
 // ─── Activity Trend Line Chart ─────────────────────────────────────────────────
 function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
   const maxVal = Math.max(...data.map((d) => d.count), 1);
   const w = 280;
   const h = 100;
@@ -154,7 +159,7 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
   const areaD = `${pathD} L ${points[points.length - 1].x} ${h} L ${points[0].x} ${h} Z`;
 
   return (
-    <div ref={ref} className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
       <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
         Activity Trend
       </h4>
@@ -181,8 +186,6 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
         <path
           d={areaD}
           fill="url(#trendGrad)"
-          opacity={inView ? 1 : 0}
-          style={{ transition: "opacity 0.8s ease" }}
         />
         {/* Line */}
         <path
@@ -192,10 +195,6 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          opacity={inView ? 1 : 0}
-          strokeDasharray={inView ? "none" : "1000"}
-          strokeDashoffset={inView ? 0 : 1000}
-          style={{ transition: "all 1.2s ease" }}
         />
         {/* Data points */}
         {points.map((p, i) => (
@@ -205,8 +204,7 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
             cy={p.y}
             r={2.5}
             fill="#a855f7"
-            opacity={inView ? 0.8 : 0}
-            style={{ transition: `opacity 0.4s ease ${i * 0.05}s` }}
+            opacity={0.85}
           />
         ))}
       </svg>
@@ -228,9 +226,6 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
 
 // ─── Commit Hours Bar Chart ────────────────────────────────────────────────────
 function CommitHoursChart({ data }: { data: HourData[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
   const maxVal = Math.max(...data.map((d) => d.count), 1);
   const barW = 8;
   const gap = 3.5;
@@ -238,7 +233,7 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
   const w = data.length * (barW + gap);
 
   return (
-    <div ref={ref} className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
       <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
         Commit Hours (UTC)
       </h4>
@@ -258,8 +253,7 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
               height={barH}
               rx={2}
               fill="#a855f7"
-              opacity={inView ? 0.3 + (d.count / maxVal) * 0.7 : 0}
-              style={{ transition: `opacity 0.4s ease ${i * 0.02}s` }}
+              opacity={0.3 + (d.count / maxVal) * 0.7}
             />
           );
         })}
@@ -277,9 +271,6 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
 
 // ─── Activity Breakdown Radar Chart ────────────────────────────────────────────
 function BreakdownRadar({ data }: { data: BreakdownData[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
   const size = 160;
   const cx = size / 2;
   const cy = size / 2;
@@ -302,7 +293,7 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
   const rings = [0.33, 0.66, 1];
 
   return (
-    <div ref={ref} className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
       <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
         Activity Breakdown
       </h4>
@@ -340,8 +331,6 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
           fill="rgba(168,85,247,0.15)"
           stroke="#a855f7"
           strokeWidth={1.5}
-          opacity={inView ? 1 : 0}
-          style={{ transition: "opacity 0.8s ease 0.2s" }}
         />
         {/* Data points */}
         {data.map((d, i) => {
@@ -355,8 +344,6 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
               cy={y}
               r={3}
               fill="#a855f7"
-              opacity={inView ? 1 : 0}
-              style={{ transition: `opacity 0.4s ease ${0.3 + i * 0.1}s` }}
             />
           );
         })}
@@ -386,9 +373,6 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
 
 // ─── Weekly Momentum Bar Chart ─────────────────────────────────────────────────
 function WeeklyMomentum({ data }: { data: DayData[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
   const maxVal = Math.max(...data.map((d) => d.count), 1);
   const barW = 24;
   const gap = 8;
@@ -396,7 +380,7 @@ function WeeklyMomentum({ data }: { data: DayData[] }) {
   const w = data.length * (barW + gap);
 
   return (
-    <div ref={ref} className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
       <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
         Weekly Momentum
       </h4>
@@ -416,8 +400,7 @@ function WeeklyMomentum({ data }: { data: DayData[] }) {
               height={barH}
               rx={3}
               fill="#a855f7"
-              opacity={inView ? 0.35 + (d.count / maxVal) * 0.65 : 0}
-              style={{ transition: `opacity 0.4s ease ${i * 0.05}s` }}
+              opacity={0.35 + (d.count / maxVal) * 0.65}
             />
           );
         })}
@@ -434,10 +417,13 @@ function WeeklyMomentum({ data }: { data: DayData[] }) {
 }
 
 // ─── Contribution Heatmap ──────────────────────────────────────────────────────
-function ContributionHeatmap({ heatmap }: { heatmap: Record<string, number> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
+function ContributionHeatmap({
+  heatmap,
+  year,
+}: {
+  heatmap: Record<string, number>;
+  year: number;
+}) {
   const maxVal = Math.max(...Object.values(heatmap), 1);
   const cellSize = 10;
   const gap = 2;
@@ -450,10 +436,10 @@ function ContributionHeatmap({ heatmap }: { heatmap: Record<string, number> }) {
   const dayLabels = ["", "Mon", "", "Wed", "", "Fri", ""];
 
   return (
-    <div ref={ref} className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple overflow-x-auto">
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple overflow-x-auto">
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase">
-          {new Date().getFullYear()} Activity Timeline
+          {year} Activity Timeline
         </h4>
         <div className="flex items-center gap-2">
           <span className="text-[8px] font-mono text-white/25">Less</span>
@@ -518,10 +504,7 @@ function ContributionHeatmap({ heatmap }: { heatmap: Record<string, number> }) {
                 height={cellSize}
                 rx={2}
                 fill="#a855f7"
-                opacity={inView ? opacity : 0.02}
-                style={{
-                  transition: `opacity 0.3s ease ${(week * 7 + day) * 0.002}s`,
-                }}
+                opacity={opacity}
               />
             );
           })
@@ -534,29 +517,19 @@ function ContributionHeatmap({ heatmap }: { heatmap: Record<string, number> }) {
 // ─── Main Export ────────────────────────────────────────────────────────────────
 export default function GitHubActivityGraphs() {
   const events = INITIAL_EVENTS;
+  const fetchedAt = INITIAL_SNAPSHOT.fetchedAt;
+  const timelineYear = new Date(fetchedAt).getUTCFullYear();
 
   const { monthly, hourly, daily, breakdownArr, heatmapData } = useMemo(
-    () => processEvents(events),
-    [events]
+    () => processEvents(events, fetchedAt),
+    [events, fetchedAt]
   );
 
   const totalContribs = events.length;
-  const currentStreak = useMemo(() => {
-    if (events.length === 0) return 0;
-    const dates = new Set(
-      events.map((e) => new Date(e.created_at).toISOString().slice(0, 10))
-    );
-    let streak = 0;
-    const d = new Date();
-    while (true) {
-      const key = d.toISOString().slice(0, 10);
-      if (dates.has(key)) {
-        streak++;
-        d.setDate(d.getDate() - 1);
-      } else break;
-    }
-    return streak;
-  }, [events]);
+  const currentStreak = useMemo(
+    () => calculateGithubStreak(events, fetchedAt),
+    [events, fetchedAt]
+  );
 
   if (events.length === 0) {
     return null;
@@ -565,13 +538,7 @@ export default function GitHubActivityGraphs() {
   return (
     <div className="lg:col-span-3 flex flex-col gap-5">
       {/* Header row — profile ring + stat pills */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="flex flex-col sm:flex-row items-center gap-5"
-      >
+      <div className="flex flex-col sm:flex-row items-center gap-5">
         {/* Profile ring */}
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -591,8 +558,8 @@ export default function GitHubActivityGraphs() {
             <h3 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
               Contribution Activity
             </h3>
-            <p className="text-[10px] font-mono text-white/35 uppercase tracking-wider">
-              Dossier: {GITHUB_USERNAME}
+            <p className="text-[10px] font-mono text-white/45 tracking-wider">
+              GitHub activity · {GITHUB_USERNAME}
             </p>
           </div>
         </div>
@@ -606,53 +573,28 @@ export default function GitHubActivityGraphs() {
             label="Active Repos"
           />
         </div>
-      </motion.div>
+      </div>
 
       {/* Charts Grid — 2×2 on desktop */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div>
           <ActivityTrendChart data={monthly} />
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        >
+        </div>
+        <div>
           <CommitHoursChart data={hourly} />
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-        >
+        </div>
+        <div>
           <BreakdownRadar data={breakdownArr} />
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
+        </div>
+        <div>
           <WeeklyMomentum data={daily} />
-        </motion.div>
+        </div>
       </div>
 
       {/* Heatmap — full width */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <ContributionHeatmap heatmap={heatmapData} />
-      </motion.div>
+      <div>
+        <ContributionHeatmap heatmap={heatmapData} year={timelineYear} />
+      </div>
     </div>
   );
 }

@@ -1,18 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-} from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import GitHubActivityGraphs from "./GitHubActivityGraphs";
 import { AnimatedCounter } from "./shared/AnimatedCounter";
 import { GitHubIcon } from "./shared/Icons";
 import {
   GITHUB_STATS_URLS,
   GITHUB_USERNAME,
+  getRepoDisplayDescription,
   getSnapshotGithubStats,
   type GithubRepo,
 } from "@/lib/github-data";
@@ -35,8 +31,9 @@ const LANG_COLORS: Record<string, string> = {
   Shell: "#89e051",
 };
 
-function RepoCard({ repo, index }: { repo: GithubRepo; index: number }) {
+function RepoCard({ repo }: { repo: GithubRepo }) {
   const langColor = repo.language ? (LANG_COLORS[repo.language] ?? "#ffffff50") : "#ffffff30";
+  const description = getRepoDisplayDescription(repo.name, repo.description);
   const updatedDate = new Date(repo.updated_at).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
@@ -49,10 +46,6 @@ function RepoCard({ repo, index }: { repo: GithubRepo; index: number }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`View ${repo.name} on GitHub`}
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -5% 0px" }}
-      transition={{ duration: 0.55, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -5, scale: 1.015 }}
       className="group relative flex flex-col gap-3 p-5 rounded-2xl border border-white/10 bg-black hover:border-white/20 hover:bg-white/5 transition-all duration-300 cursor-pointer"
     >
@@ -89,9 +82,11 @@ function RepoCard({ repo, index }: { repo: GithubRepo; index: number }) {
       </div>
 
       {/* Description */}
-      <p className="text-xs text-white/50 leading-relaxed line-clamp-2 flex-1">
-        {repo.description ?? "No description provided."}
-      </p>
+      {description ? (
+        <p className="text-xs text-white/55 leading-relaxed line-clamp-2 flex-1">
+          {description}
+        </p>
+      ) : null}
 
       {/* Topics */}
       {repo.topics.length > 0 && (
@@ -108,7 +103,7 @@ function RepoCard({ repo, index }: { repo: GithubRepo; index: number }) {
       )}
 
       {/* Bottom stats */}
-      <div className="flex items-center gap-4 pt-1 border-t border-white/5">
+      <div className="flex items-center gap-4 pt-1 border-t border-white/5 mt-auto">
         {repo.language && (
           <div className="flex items-center gap-1.5">
             <span
@@ -169,11 +164,7 @@ function SnakeStrip() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -5% 0px" }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    <div
       className="w-full rounded-2xl border border-white/10 bg-black overflow-hidden relative"
       aria-label="GitHub contribution snake animation"
     >
@@ -203,7 +194,7 @@ function SnakeStrip() {
                 setFailed(true);
               }
             }}
-            className={`relative z-10 w-full max-w-full h-auto object-contain max-h-40 sm:max-h-52 md:max-h-64 lg:max-h-72 transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
+            className="relative z-10 w-full max-w-full h-auto object-contain max-h-40 sm:max-h-52 md:max-h-64 lg:max-h-72"
             loading="lazy"
           />
         ) : (
@@ -212,7 +203,7 @@ function SnakeStrip() {
           </p>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -224,10 +215,6 @@ function ProfileSummary() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Visit GitHub profile"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -4, scale: 1.01 }}
       className="group flex items-center gap-4 p-5 rounded-2xl border border-white/10 bg-black hover:border-white/20 hover:bg-white/5 transition-all duration-300"
     >
@@ -266,91 +253,48 @@ function StatPill({
   label,
   value,
   suffix,
-  delay,
 }: {
   label: string;
   value: number;
   suffix?: string;
-  delay: number;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center gap-1 px-5 py-4 rounded-2xl border border-white/10 bg-white/5"
-    >
+    <div className="flex flex-col items-center gap-1 px-5 py-4 rounded-2xl border border-white/10 bg-white/5">
       <span className="text-xl sm:text-2xl font-bold text-white tabular-nums">
         <AnimatedCounter value={value} suffix={suffix} duration={1400} />
       </span>
       <span className="text-[11px] font-mono tracking-widest text-white/60 uppercase">
         {label}
       </span>
-    </motion.div>
+    </div>
   );
 }
 
 // ─── Main Section ──────────────────────────────────────────────────────────────
 export default function GitHubStats() {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 30,
-    mass: 0.4,
-  });
-
-  const sectionOpacity = useTransform(smoothProgress, [0.03, 0.18, 0.88, 0.97], [0, 1, 1, 0]);
-  const sectionY = useTransform(smoothProgress, [0.03, 0.18, 0.88, 0.97], [50, 0, 0, -50]);
-
   const repos = INITIAL_GITHUB_STATS.topRepos;
   const publicReposCount = INITIAL_GITHUB_STATS.publicRepos;
   const totalStarsCount = INITIAL_GITHUB_STATS.totalStars;
   const totalForksCount = INITIAL_GITHUB_STATS.totalForks;
 
   return (
-    <div ref={containerRef} className="w-full">
-        <motion.div
-          style={prefersReducedMotion ? undefined : { opacity: sectionOpacity, y: sectionY }}
-          className="w-full max-w-7xl mx-auto"
-        >
+    <div className="w-full">
+        <div className="w-full max-w-7xl mx-auto">
 
           {/* ── Section Heading ── */}
           <div className="text-center mb-10 sm:mb-14">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3"
-            >
+            <p className="text-xs sm:text-sm font-mono tracking-[0.2em] sm:tracking-[0.3em] text-white/60 uppercase mb-3">
               04 · Proof of Work
-            </motion.p>
-            <motion.h2
+            </p>
+            <h2
               id="stats-heading"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
               className="text-4xl sm:text-5xl md:text-7xl xl:text-8xl font-bold tracking-tight text-white"
             >
               GitHub <span className="text-purple-500">Stats</span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="text-white/55 mt-3 sm:mt-4 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2"
-            >
+            </h2>
+            <p className="text-white/55 mt-3 sm:mt-4 text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2">
               Public repository metrics, language distribution, and commit telemetry synced from GitHub
-            </motion.p>
+            </p>
           </div>
 
           {/* ── Bento Grid ── */}
@@ -359,9 +303,9 @@ export default function GitHubStats() {
             <ProfileSummary />
 
             <div className="grid grid-cols-3 gap-3 max-w-xl">
-              <StatPill label="Public Repos" value={publicReposCount} delay={0.1} />
-              <StatPill label="Total Stars" value={totalStarsCount} delay={0.18} />
-              <StatPill label="Forks" value={totalForksCount} delay={0.26} />
+              <StatPill label="Public Repos" value={publicReposCount} />
+              <StatPill label="Total Stars" value={totalStarsCount} />
+              <StatPill label="Forks" value={totalForksCount} />
             </div>
 
             {/* Snake full-width */}
@@ -374,13 +318,7 @@ export default function GitHubStats() {
 
             {/* Row 5: Repo Cards */}
             <div className="lg:col-span-3">
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="flex items-center gap-3 mb-4"
-              >
+              <div className="flex items-center gap-3 mb-4">
                 <span className="text-xs font-mono tracking-widest text-white/30 uppercase">
                   Featured Repositories
                 </span>
@@ -393,12 +331,12 @@ export default function GitHubStats() {
                 >
                   View all →
                 </a>
-              </motion.div>
+              </div>
 
               {repos.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {repos.map((repo, i) => (
-                    <RepoCard key={repo.id} repo={repo} index={i} />
+                  {repos.map((repo) => (
+                    <RepoCard key={repo.id} repo={repo} />
                   ))}
                 </div>
               ) : (
@@ -414,10 +352,6 @@ export default function GitHubStats() {
                 href={`https://github.com/${GITHUB_USERNAME}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.2 }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full border border-white/20 text-white/80 text-sm font-mono hover:bg-white/10 hover:border-white/40 hover:text-white transition-all duration-300"
@@ -428,7 +362,7 @@ export default function GitHubStats() {
             </div>
 
           </div>
-        </motion.div>
+        </div>
     </div>
   );
 }

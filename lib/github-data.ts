@@ -1,4 +1,8 @@
 import { SITE_CONFIG } from "@/config/site.config";
+import {
+  FEATURED_PROJECTS_CONFIG,
+  NON_FEATURED_OVERRIDES,
+} from "@/config/projects.config";
 import githubStatsSnapshot from "@/data/github-stats.json";
 
 export const GITHUB_USERNAME = SITE_CONFIG.githubUsername;
@@ -53,4 +57,73 @@ export interface GithubStatsSnapshot {
 
 export function getSnapshotGithubStats(): GithubStatsSnapshot {
   return githubStatsSnapshot as GithubStatsSnapshot;
+}
+
+/**
+ * Resolves a repository description from GitHub metadata first, then falls back
+ * to curated project descriptions in `config/projects.config.ts`. Returns null
+ * when neither exists so cards omit placeholder text cleanly.
+ */
+export function getRepoDisplayDescription(
+  repoName: string,
+  rawDescription: string | null | undefined,
+): string | null {
+  const trimmed = rawDescription?.trim();
+  if (trimmed) return trimmed;
+
+  const lower = repoName.toLowerCase();
+  const featured =
+    FEATURED_PROJECTS_CONFIG[repoName] ??
+    Object.values(FEATURED_PROJECTS_CONFIG).find(
+      (item) => item.repoName.toLowerCase() === lower,
+    );
+  if (featured?.description) return featured.description;
+
+  const nonFeaturedEntry =
+    NON_FEATURED_OVERRIDES[repoName] ??
+    Object.entries(NON_FEATURED_OVERRIDES).find(
+      ([key]) => key.toLowerCase() === lower,
+    )?.[1];
+  if (nonFeaturedEntry?.description) return nonFeaturedEntry.description;
+
+  return null;
+}
+
+/**
+ * Calculates consecutive UTC active days from snapshot events relative to
+ * `referenceIso` (normally the snapshot's `fetchedAt`). If `referenceIso`'s UTC
+ * date has no events yet, checks starting from the previous UTC day so an
+ * unbroken streak ending yesterday is preserved deterministically on SSR.
+ */
+export function calculateGithubStreak(
+  events: GithubEvent[],
+  referenceIso: string,
+): number {
+  if (events.length === 0) return 0;
+
+  const activeUtcDates = new Set(
+    events.map((e) => new Date(e.created_at).toISOString().slice(0, 10)),
+  );
+
+  const ref = new Date(referenceIso);
+  let cursorMs = Date.UTC(
+    ref.getUTCFullYear(),
+    ref.getUTCMonth(),
+    ref.getUTCDate(),
+  );
+
+  const todayKey = new Date(cursorMs).toISOString().slice(0, 10);
+  if (!activeUtcDates.has(todayKey)) {
+    cursorMs -= 86400000;
+  }
+
+  let streak = 0;
+  while (true) {
+    const key = new Date(cursorMs).toISOString().slice(0, 10);
+    if (!activeUtcDates.has(key)) break;
+    streak++;
+    cursorMs -= 86400000;
+  }
+
+  return streak;
 }
