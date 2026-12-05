@@ -119,7 +119,7 @@ export default function Achievements() {
               <p className="text-xs font-mono uppercase tracking-[0.2em] text-white/55">
                 More · Certifications
               </p>
-              <span className="text-[11px] font-mono text-white/45">
+              <span className="text-[11px] font-mono text-white/60">
                 Listed on resume
               </span>
             </div>
@@ -141,7 +141,7 @@ export default function Achievements() {
                       href={cert.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`View ${cert.title} certificate PDF`}
+                      aria-label={`View PDF for ${cert.title}`}
                       className="text-[11px] text-emerald-300/90 hover:text-emerald-200 underline underline-offset-4 shrink-0"
                     >
                       View PDF ↗

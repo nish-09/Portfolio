@@ -45,10 +45,10 @@ function RepoCard({ repo }: { repo: GithubRepo }) {
       href={repo.html_url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`View ${repo.name} on GitHub`}
       whileHover={{ y: -5, scale: 1.015 }}
       className="group relative flex flex-col gap-3 p-5 rounded-2xl border border-white/10 bg-black hover:border-white/20 hover:bg-white/5 transition-all duration-300 cursor-pointer"
     >
+      <span className="sr-only">{repo.name} repository on GitHub — </span>
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -111,22 +111,22 @@ function RepoCard({ repo }: { repo: GithubRepo }) {
               style={{ backgroundColor: langColor }}
               aria-hidden="true"
             />
-            <span className="text-[11px] text-white/45 font-mono">{repo.language}</span>
+            <span className="text-[11px] text-white/60 font-mono">{repo.language}</span>
           </div>
         )}
-        <div className="flex items-center gap-1 text-white/35" aria-label={`${repo.stargazers_count} stars`}>
+        <div className="flex items-center gap-1 text-white/60" aria-label={`${repo.stargazers_count} stars`}>
           <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
           <span className="text-[11px] font-mono">{repo.stargazers_count}</span>
         </div>
-        <div className="flex items-center gap-1 text-white/35" aria-label={`${repo.forks_count} forks`}>
+        <div className="flex items-center gap-1 text-white/60" aria-label={`${repo.forks_count} forks`}>
           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h.01M8 12h.01M16 7h.01M16 12a4 4 0 01-4 4m0 0a4 4 0 01-4-4m4 4v4m-4-4a4 4 0 014-4m0 0a4 4 0 014 4" />
           </svg>
           <span className="text-[11px] font-mono">{repo.forks_count}</span>
         </div>
-        <span className="ml-auto text-[10px] text-white/25 font-mono">{updatedDate}</span>
+        <span className="ml-auto text-[10px] text-white/60 font-mono">{updatedDate}</span>
       </div>
     </motion.a>
   );
@@ -214,7 +214,6 @@ function ProfileSummary() {
       href={`https://github.com/${GITHUB_USERNAME}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Visit GitHub profile"
       whileHover={{ y: -4, scale: 1.01 }}
       className="group flex items-center gap-4 p-5 rounded-2xl border border-white/10 bg-black hover:border-white/20 hover:bg-white/5 transition-all duration-300"
     >
@@ -237,12 +236,13 @@ function ProfileSummary() {
           <span className="text-sm font-mono font-bold text-white group-hover:text-purple-400 transition-colors duration-200 truncate">
             {GITHUB_USERNAME}
           </span>
-          <span className="text-[10px] font-mono text-white/25 border border-white/10 px-1.5 py-0.5 rounded-full shrink-0">
+          <span className="text-[10px] font-mono text-white/60 border border-white/15 px-1.5 py-0.5 rounded-full shrink-0">
             Public
           </span>
         </div>
-        <p className="text-xs text-white/45 truncate">Open source developer · India 🇮🇳</p>
+        <p className="text-xs text-white/60 truncate">Open source developer · India 🇮🇳</p>
       </div>
+      <span className="sr-only"> (opens GitHub profile)</span>
       <GitHubIcon className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors duration-200 shrink-0" />
     </motion.a>
   );
@@ -319,7 +319,7 @@ export default function GitHubStats() {
             {/* Row 5: Repo Cards */}
             <div className="lg:col-span-3">
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-mono tracking-widest text-white/30 uppercase">
+                <span className="text-xs font-mono tracking-widest text-white/60 uppercase">
                   Featured Repositories
                 </span>
                 <div className="flex-1 h-px bg-white/8" />
@@ -327,7 +327,7 @@ export default function GitHubStats() {
                   href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] font-mono text-white/30 hover:text-purple-400 transition-colors duration-200 uppercase tracking-wider"
+                  className="text-[10px] font-mono text-white/60 hover:text-purple-400 transition-colors duration-200 uppercase tracking-wider"
                 >
                   View all →
                 </a>

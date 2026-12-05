@@ -104,23 +104,25 @@ export default function Projects() {
               key={project.id}
               className="group flex flex-col rounded-2xl border border-white/12 bg-black/70 overflow-hidden transition-all duration-300 hover:border-amber-400/40 hover:-translate-y-1"
             >
-              <button
-                type="button"
-                onClick={() => setSelected(project)}
-                className="relative block w-full aspect-[16/9] overflow-hidden bg-white/[0.02] text-left focus-visible:outline-2 focus-visible:outline-amber-400"
-                aria-label={`Inspect ${project.name} details`}
-              >
-                <Image
-                  src={project.image}
-                  alt={project.imageAlt}
-                  width={1200}
-                  height={675}
-                  unoptimized
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setSelected(project)}
+                  className="relative block w-full aspect-[16/9] overflow-hidden bg-white/[0.02] text-left focus-visible:outline-2 focus-visible:outline-amber-400"
+                  aria-label={`Inspect ${project.name} details`}
+                >
+                  <Image
+                    src={project.image}
+                    alt={project.imageAlt}
+                    width={1200}
+                    height={675}
+                    unoptimized
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                </button>
+                <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
                   <span className={`project-status ${STATUS_STYLES[project.status]}`}>
                     {project.status}
                   </span>
@@ -135,12 +137,12 @@ export default function Projects() {
                     </span>
                   ) : null}
                 </div>
-              </button>
+              </div>
 
               <div className="flex flex-col flex-1 p-5 sm:p-6 gap-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-mono uppercase tracking-wider text-white/45 mb-1">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-white/60 mb-1">
                       {project.category} · {project.date}
                     </p>
                     <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
@@ -205,7 +207,7 @@ export default function Projects() {
         <div className="mt-16 sm:mt-20 pt-12 border-t border-white/10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-white/40 mb-1.5">
+              <p className="text-xs font-mono uppercase tracking-[0.2em] text-white/60 mb-1.5">
                 GitHub Archive
               </p>
               <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -295,7 +297,7 @@ export default function Projects() {
                   <p className="text-xs text-white/60 leading-relaxed line-clamp-2 flex-1">
                     {repo.description}
                   </p>
-                  <div className="flex items-center gap-3 pt-2 border-t border-white/5 text-[11px] font-mono text-white/45">
+                  <div className="flex items-center gap-3 pt-2 border-t border-white/5 text-[11px] font-mono text-white/60">
                     <span>{repo.language ?? 'Code'}</span>
                     <span>★ {repo.stars}</span>
                     <span className="ml-auto">{formatMonthYear(repo.updatedAt)}</span>

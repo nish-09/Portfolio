@@ -123,7 +123,7 @@ function MiniStatPill({
       <span className="text-lg sm:text-xl font-bold text-white tabular-nums font-mono">
         <AnimatedCounter value={value} duration={1100} />
       </span>
-      <span className="text-[9px] font-mono tracking-widest text-white/35 uppercase">
+      <span className="text-[9px] font-mono tracking-widest text-white/60 uppercase">
         {label}
       </span>
     </div>
@@ -160,10 +160,16 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
-      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
+      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/60 uppercase mb-3">
         Activity Trend
       </h4>
-      <svg viewBox={`0 0 ${w} ${h}`} className="w-full" preserveAspectRatio="none">
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        className="w-full"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Activity trend over the last 12 months"
+      >
         <defs>
           <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="rgba(168,85,247,0.3)" />
@@ -212,7 +218,7 @@ function ActivityTrendChart({ data }: { data: MonthlyData[] }) {
       <div className="flex justify-between mt-1.5 px-0.5">
         {data.map((d, i) =>
           i % 2 === 0 ? (
-            <span key={i} className="text-[8px] font-mono text-white/25">
+            <span key={i} className="text-[8px] font-mono text-white/60">
               {d.label}
             </span>
           ) : (
@@ -234,13 +240,15 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
-      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
+      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/60 uppercase mb-3">
         Commit Hours (UTC)
       </h4>
       <svg
         viewBox={`0 0 ${w} ${chartH}`}
         className="w-full"
         preserveAspectRatio="xMidYMax meet"
+        role="img"
+        aria-label="Commit activity distribution by hour in UTC"
       >
         {data.map((d, i) => {
           const barH = Math.max((d.count / maxVal) * (chartH - 4), 2);
@@ -260,7 +268,7 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
       </svg>
       <div className="flex justify-between mt-1.5">
         {[0, 6, 12, 18, 23].map((h) => (
-          <span key={h} className="text-[8px] font-mono text-white/25">
+          <span key={h} className="text-[8px] font-mono text-white/60">
             {h}:00
           </span>
         ))}
@@ -294,10 +302,15 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
-      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
+      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/60 uppercase mb-3">
         Activity Breakdown
       </h4>
-      <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[200px] mx-auto">
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        className="w-full max-w-[200px] mx-auto"
+        role="img"
+        aria-label="Activity breakdown across commits, pull requests, issues, and repositories"
+      >
         {/* Grid rings */}
         {rings.map((frac) => (
           <polygon
@@ -359,7 +372,7 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
               y={y}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="fill-white/50"
+              className="fill-white/65"
               style={{ fontSize: "8px", fontFamily: "monospace" }}
             >
               {d.label}
@@ -381,13 +394,15 @@ function WeeklyMomentum({ data }: { data: DayData[] }) {
 
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple">
-      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase mb-3">
+      <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/60 uppercase mb-3">
         Weekly Momentum
       </h4>
       <svg
         viewBox={`0 0 ${w} ${chartH}`}
         className="w-full"
         preserveAspectRatio="xMidYMax meet"
+        role="img"
+        aria-label="Weekly contribution momentum by day of week"
       >
         {data.map((d, i) => {
           const barH = Math.max((d.count / maxVal) * (chartH - 4), 3);
@@ -407,7 +422,7 @@ function WeeklyMomentum({ data }: { data: DayData[] }) {
       </svg>
       <div className="flex justify-between mt-1.5 px-0.5">
         {data.map((d) => (
-          <span key={d.day} className="text-[8px] font-mono text-white/25 w-6 text-center">
+          <span key={d.day} className="text-[8px] font-mono text-white/60 w-6 text-center">
             {d.day}
           </span>
         ))}
@@ -438,11 +453,11 @@ function ContributionHeatmap({
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 glow-pulse-purple overflow-x-auto">
       <div className="flex items-center justify-between mb-3">
-        <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/40 uppercase">
+        <h4 className="text-[10px] font-mono tracking-[0.2em] text-white/60 uppercase">
           {year} Activity Timeline
         </h4>
         <div className="flex items-center gap-2">
-          <span className="text-[8px] font-mono text-white/25">Less</span>
+          <span className="text-[8px] font-mono text-white/60">Less</span>
           {[0.05, 0.2, 0.5, 0.8].map((op, i) => (
             <span
               key={i}
@@ -450,13 +465,15 @@ function ContributionHeatmap({
               style={{ backgroundColor: `rgba(168, 85, 247, ${op})` }}
             />
           ))}
-          <span className="text-[8px] font-mono text-white/25">More</span>
+          <span className="text-[8px] font-mono text-white/60">More</span>
         </div>
       </div>
       <svg
         viewBox={`0 0 ${w} ${h}`}
         className="w-full min-w-[600px]"
         preserveAspectRatio="xMinYMin meet"
+        role="img"
+        aria-label={`${year} GitHub contribution timeline heatmap`}
       >
         {/* Day labels */}
         {dayLabels.map((label, i) =>
@@ -465,7 +482,7 @@ function ContributionHeatmap({
               key={i}
               x={0}
               y={20 + i * (cellSize + gap) + cellSize / 2}
-              className="fill-white/25"
+              className="fill-white/60"
               style={{ fontSize: "7px", fontFamily: "monospace" }}
               dominantBaseline="middle"
             >
@@ -481,7 +498,7 @@ function ContributionHeatmap({
               key={m}
               x={30 + weekStart * (cellSize + gap)}
               y={10}
-              className="fill-white/25"
+              className="fill-white/60"
               style={{ fontSize: "7px", fontFamily: "monospace" }}
             >
               {m}
@@ -558,7 +575,7 @@ export default function GitHubActivityGraphs() {
             <h3 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
               Contribution Activity
             </h3>
-            <p className="text-[10px] font-mono text-white/45 tracking-wider">
+            <p className="text-[10px] font-mono text-white/60 tracking-wider">
               GitHub activity · {GITHUB_USERNAME}
             </p>
           </div>
