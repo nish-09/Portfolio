@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
   leetcodeUsername: 'Nish_Parikh',
   email: 'nishit.parikh9@gmail.com',
   location: 'Mumbai, Maharashtra, India',
-  resumeHref: '/resume.pdf?v=2026-12-04',
+  resumeHref: '/resume.pdf?v=2026-12-05',
   resumeFilename: 'Nishit_Parikh_Resume.pdf',
   education: {
     degree: 'B.E. in Artificial Intelligence & Data Science',
