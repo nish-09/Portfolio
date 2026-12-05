@@ -279,10 +279,11 @@ function CommitHoursChart({ data }: { data: HourData[] }) {
 
 // ─── Activity Breakdown Radar Chart ────────────────────────────────────────────
 function BreakdownRadar({ data }: { data: BreakdownData[] }) {
-  const size = 160;
-  const cx = size / 2;
-  const cy = size / 2;
-  const maxR = 55;
+  const width = 220;
+  const height = 172;
+  const cx = width / 2;
+  const cy = height / 2;
+  const maxR = 54;
   const maxVal = Math.max(...data.map((d) => d.value), 1);
 
   const angles = data.map((_, i) => (i / data.length) * Math.PI * 2 - Math.PI / 2);
@@ -306,8 +307,8 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
         Activity Breakdown
       </h4>
       <svg
-        viewBox={`0 0 ${size} ${size}`}
-        className="w-full max-w-[200px] mx-auto"
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full max-w-[240px] mx-auto"
         role="img"
         aria-label="Activity breakdown across commits, pull requests, issues, and repositories"
       >
@@ -362,15 +363,18 @@ function BreakdownRadar({ data }: { data: BreakdownData[] }) {
         })}
         {/* Labels */}
         {data.map((d, i) => {
-          const labelR = maxR + 16;
-          const x = cx + labelR * Math.cos(angles[i]);
-          const y = cy + labelR * Math.sin(angles[i]);
+          const cos = Math.cos(angles[i]);
+          const sin = Math.sin(angles[i]);
+          const labelR = maxR + 10;
+          const x = cx + labelR * cos;
+          const y = cy + labelR * sin;
+          const textAnchor = cos > 0.3 ? "start" : cos < -0.3 ? "end" : "middle";
           return (
             <text
               key={i}
               x={x}
               y={y}
-              textAnchor="middle"
+              textAnchor={textAnchor}
               dominantBaseline="middle"
               className="fill-white/65"
               style={{ fontSize: "8px", fontFamily: "monospace" }}
